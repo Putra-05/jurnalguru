@@ -1,0 +1,34 @@
+{
+"id": "./",
+"name": "Jurnal Guru — Offline-First PWA",
+"short_name": "Jurnal Guru",
+"description": "Aplikasi Jurnal Mengajar, Presensi, Nilai Asesmen, Rekap Semester, dan Catatan Perkembangan Siswa yang berjalan penuh secara Offline maupun Online.",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait-primary",
+"background_color": "#F4F4EF",
+"theme_color": "#135D54",
+"lang": "id-ID",
+"categories": ["education", "productivity"],
+"icons": [
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23135D54'/%3E%3Cpath d='M52 40h76a12 12 0 0 1 12 12v88a12 12 0 0 1-12 12H52a12 12 0 0 1-12-12V52a12 12 0 0 1 12-12z' fill='%23F4F4EF'/%3E%3Crect x='60' y='64' width='56' height='10' rx='5' fill='%23135D54'/%3E%3Crect x='60' y='88' width='62' height='10' rx='5' fill='%23D96B27'/%3E%3Crect x='60' y='112' width='44' height='10' rx='5' fill='%232C5B8F'/%3E%3Cpath d='M38 60h14M38 96h14M38 132h14' stroke='%23135D54' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E",
+"sizes": "192x192",
+"type": "image/svg+xml",
+"purpose": "any"
+},
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23135D54'/%3E%3Cpath d='M138 106h204a32 32 0 0 1 32 32v236a32 32 0 0 1-32 32H138a32 32 0 0 1-32-32V138a32 32 0 0 1 32-32z' fill='%23F4F4EF'/%3E%3Crect x='160' y='170' width='150' height='26' rx='13' fill='%23135D54'/%3E%3Crect x='160' y='234' width='166' height='26' rx='13' fill='%23D96B27'/%3E%3Crect x='160' y='298' width='118' height='26' rx='13' fill='%232C5B8F'/%3E%3Cpath d='M100 160h38M100 256h38M100 352h38' stroke='%23135D54' stroke-width='24' stroke-linecap='round'/%3E%3C/svg%3E",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "any"
+},
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23135D54'/%3E%3Cpath d='M166 132h174a26 26 0 0 1 26 26v196a26 26 0 0 1-26 26H166a26 26 0 0 1-26-26V158a26 26 0 0 1 26-26z' fill='%23F4F4EF'/%3E%3Crect x='196' y='182' width='124' height='20' rx='10' fill='%23135D54'/%3E%3Crect x='196' y='246' width='136' height='20' rx='10' fill='%23D96B27'/%3E%3Crect x='196' y='310' width='96' height='20' rx='10' fill='%232C5B8F'/%3E%3Cpath d='M150 192h30M150 256h30M150 320h30' stroke='%23135D54' stroke-width='20' stroke-linecap='round'/%3E%3C/svg%3E",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "maskable"
+}
+]
+}
