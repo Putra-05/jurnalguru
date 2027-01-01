@@ -243,7 +243,7 @@
         </div>
       </header>
 
-      <!-- BANNER DATA CONTOH / INFO OFFLINE -->
+      <!-- BANNER INFO OFFLINE -->
       <div id="global-banner" class="hidden px-3 sm:px-5 pt-3"></div>
 
       <!-- KONTAINER HALAMAN TAB AKTIF -->
@@ -279,7 +279,6 @@
       SUPA_CFG: 'jg_supabase_config',
       OFFLINE_MODE: 'jg_offline_only',
       INITIALIZED: 'jg_initialized',
-      IS_DEMO: 'jg_is_demo_data',
       LAST_SYNC: 'jg_last_sync_at'
     };
 
@@ -764,160 +763,11 @@
     }
 
     /* =====================================================================
-       6. DATA CONTOH REALISTIS (Dapat dihapus/reset kapan saja)
+       6. RESET DATA LOKAL (Tanpa data contoh awal)
        ===================================================================== */
-    async function seedDemoData() {
-      const ay = getAcademicYearFromDate(todayKey());
-      const smt = getSemesterFromDate(todayKey());
-      const baseMonth = smt === 1 ? `${ay.split('/')[0]}-12` : `${ay.split('/')[1]}-03`;
-      const ts = nowIso();
-
-      const c1 = uuid(), c2 = uuid();
-      const sMat = uuid(), sIpa = uuid(), sInd = uuid();
-
-      const classRooms = [
-        { id: c1, name: 'VII-A', academic_year: ay, homeroom_note: 'Kelas aktif & kooperatif, fokus literasi numerasi.', created_at: ts, updated_at: ts, sync_status: 'pending' },
-        { id: c2, name: 'VIII-B', academic_year: ay, homeroom_note: 'Perlu pendampingan tambahan pada materi aljabar.', created_at: ts, updated_at: ts, sync_status: 'pending' }
-      ];
-
-      const subjects = [
-        { id: sMat, name: 'Matematika', code: 'MTK', teacher_name: 'Raka Pratama, S.Pd.', color_hex: '#135D54', created_at: ts, updated_at: ts, sync_status: 'pending' },
-        { id: sIpa, name: 'Ilmu Pengetahuan Alam', code: 'IPA', teacher_name: 'Raka Pratama, S.Pd.', color_hex: '#2C5B8F', created_at: ts, updated_at: ts, sync_status: 'pending' },
-        { id: sInd, name: 'Bahasa Indonesia', code: 'BIND', teacher_name: 'Siti Rahma, S.Pd.', color_hex: '#D96B27', created_at: ts, updated_at: ts, sync_status: 'pending' }
-      ];
-
-      const classSubjects = [
-        { id: getClassSubjectKey(c1, sMat), class_id: c1, subject_id: sMat, updated_at: ts, sync_status: 'pending' },
-        { id: getClassSubjectKey(c1, sIpa), class_id: c1, subject_id: sIpa, updated_at: ts, sync_status: 'pending' },
-        { id: getClassSubjectKey(c1, sInd), class_id: c1, subject_id: sInd, updated_at: ts, sync_status: 'pending' },
-        { id: getClassSubjectKey(c2, sMat), class_id: c2, subject_id: sMat, updated_at: ts, sync_status: 'pending' },
-        { id: getClassSubjectKey(c2, sIpa), class_id: c2, subject_id: sIpa, updated_at: ts, sync_status: 'pending' }
-      ];
-
-      const names7A = [
-        ['260701', 'Ahmad Fauzan', 'L', '08127001001'],
-        ['260702', 'Alya Nabila Putri', 'P', '08127001002'],
-        ['260703', 'Bintang Ramadhan', 'L', '08127001003'],
-        ['260704', 'Citra Kirana Dewi', 'P', '08127001004'],
-        ['260705', 'Dimas Aditya', 'L', '08127001005'],
-        ['260706', 'Nadia Safira', 'P', '08127001006']
-      ];
-      const names8B = [
-        ['250801', 'Farhan Hakim', 'L', '08137002001'],
-        ['250802', 'Gita Lestari', 'P', '08137002002'],
-        ['250803', 'Hendra Saputra', 'L', '08137002003'],
-        ['250804', 'Intan Permata', 'P', '08137002004']
-      ];
-
-      const students = [
-        ...names7A.map(([nis, full_name, gender, parent_phone]) => ({ id: uuid(), class_id: c1, nis, full_name, gender, parent_phone, created_at: ts, updated_at: ts, sync_status: 'pending' })),
-        ...names8B.map(([nis, full_name, gender, parent_phone]) => ({ id: uuid(), class_id: c2, nis, full_name, gender, parent_phone, created_at: ts, updated_at: ts, sync_status: 'pending' }))
-      ];
-
-      const sc1 = uuid(), sc2 = uuid(), sc3 = uuid(), sc4 = uuid();
-      const schedules = [
-        { id: sc1, class_id: c1, subject_id: sMat, day_of_week: 1, start_time: '07:30', end_time: '09:00', room_name: 'R. VII-A', note: 'Bawa penggaris & busur', created_at: ts, updated_at: ts, sync_status: 'pending' },
-        { id: sc2, class_id: c1, subject_id: sIpa, day_of_week: 3, start_time: '09:30', end_time: '11:00', room_name: 'Lab IPA', note: 'Praktikum kelompok', created_at: ts, updated_at: ts, sync_status: 'pending' },
-        { id: sc3, class_id: c2, subject_id: sMat, day_of_week: 4, start_time: '08:00', end_time: '09:30', room_name: 'R. VIII-B', note: 'Latihan soal terstruktur', created_at: ts, updated_at: ts, sync_status: 'pending' },
-        { id: sc4, class_id: c1, subject_id: sMat, day_of_week: 6, start_time: '07:30', end_time: '09:00', room_name: 'R. VII-A', note: 'Pengayaan & review akhir', created_at: ts, updated_at: ts, sync_status: 'pending' }
-      ];
-
-      const d1 = `${baseMonth}-07`, d2 = `${baseMonth}-14`, d3 = `${baseMonth}-21`;
-      const journals = [
-        {
-          id: uuid(), class_id: c1, subject_id: sMat, schedule_id: sc1, date_key: d1, meeting_number: 1,
-          topic: 'Bilangan Bulat & Operasi Hitung', learning_objectives: 'Siswa mampu melakukan operasi penjumlahan dan pengurangan bilangan bulat.',
-          activities: 'Apersepsi garis bilangan, diskusi berpasangan, dan kuis singkat 5 soal.',
-          reflection: 'Sebagian besar siswa cepat memahami konsep garis bilangan; 1 siswa perlu bimbingan soal cerita.',
-          follow_up: 'Berikan lembar latihan tambahan 3 soal kontekstual untuk pertemuan berikutnya.',
-          is_completed: true, created_at: ts, updated_at: ts, sync_status: 'pending'
-        },
-        {
-          id: uuid(), class_id: c1, subject_id: sMat, schedule_id: sc1, date_key: d2, meeting_number: 2,
-          topic: 'Perkalian & Pembagian Pecahan', learning_objectives: 'Siswa mampu menyelesaikan masalah sehari-hari melibatkan pecahan.',
-          activities: 'Demonstrasi visual potongan kertas, kerja kelompok menyelesaikan LKS.',
-          reflection: 'Diskusi kelompok berjalan aktif dan tepat waktu.',
-          follow_up: 'Lanjutkan ke evaluasi harian minggu depan.',
-          is_completed: true, created_at: ts, updated_at: ts, sync_status: 'pending'
-        },
-        {
-          id: uuid(), class_id: c1, subject_id: sMat, schedule_id: sc4, date_key: d3, meeting_number: 3,
-          topic: 'Review Persiapan Evaluasi Akhir', learning_objectives: 'Siswa menguasai kembali konsep bilangan bulat dan pecahan.',
-          activities: 'Latihan terbimbing dan tanya jawab kesalahan umum.',
-          reflection: '', follow_up: 'Periksa kesiapan soal PAS.',
-          is_completed: false, created_at: ts, updated_at: ts, sync_status: 'pending'
-        }
-      ];
-
-      const st7A = students.filter(s => s.class_id === c1);
-      const attendance = [];
-      [d1, d2].forEach((dk, idx) => {
-        st7A.forEach((st, si) => {
-          let status = 'H', note = '';
-          if (idx === 0 && si === 2) { status = 'I'; note = 'Izin lomba futsal sekolah'; }
-          if (idx === 1 && si === 4) { status = 'S'; note = 'Surat dokter terlampir'; }
-          attendance.push({ id: uuid(), student_id: st.id, class_id: c1, subject_id: sMat, date_key: dk, status, note, updated_at: ts, sync_status: 'pending' });
-        });
-      });
-
-      const a1 = uuid(), a2 = uuid(), a3 = uuid(), a4 = uuid();
-      const assessments = [
-        { id: a1, class_id: c1, subject_id: sMat, title: 'Tugas 1 Bilangan Bulat', type: 'Tugas', date_key: d1, max_score: 100, weight: 1, description: 'Latihan halaman 24 buku paket.', created_at: ts, updated_at: ts, sync_status: 'pending' },
-        { id: a2, class_id: c1, subject_id: sMat, title: 'Ulangan Harian Pecahan', type: 'Ulangan Harian', date_key: d2, max_score: 50, weight: 2, description: 'Skor maks 50 (dinormalisasi otomatis ke 100).', created_at: ts, updated_at: ts, sync_status: 'pending' },
-        { id: a3, class_id: c1, subject_id: sMat, title: 'PTS Matematika', type: 'PTS', date_key: d2, max_score: 100, weight: 1, description: 'Penilaian Tengah Semester.', created_at: ts, updated_at: ts, sync_status: 'pending' },
-        { id: a4, class_id: c1, subject_id: sMat, title: 'PAS Matematika', type: 'PAS', date_key: d3, max_score: 100, weight: 1, description: 'Penilaian Akhir Semester.', created_at: ts, updated_at: ts, sync_status: 'pending' }
-      ];
-
-      const scores = [];
-      const baseT1 = [88, 94, 78, 86, 80, 92];
-      const baseUH = [42, 47, 38, 44, 36, 46]; // max 50
-      const basePTS = [85, 92, 76, 88, 74, 90];
-      const basePAS = [87, 95, 80, 86, 78, 91];
-      st7A.forEach((st, i) => {
-        scores.push({ id: uuid(), assessment_id: a1, student_id: st.id, score: baseT1[i], feedback: baseT1[i] >= 88 ? 'Sangat rapi & tepat waktu.' : 'Terus berlatih.', updated_at: ts, sync_status: 'pending' });
-        scores.push({ id: uuid(), assessment_id: a2, student_id: st.id, score: baseUH[i], feedback: '', updated_at: ts, sync_status: 'pending' });
-        scores.push({ id: uuid(), assessment_id: a3, student_id: st.id, score: basePTS[i], feedback: '', updated_at: ts, sync_status: 'pending' });
-        scores.push({ id: uuid(), assessment_id: a4, student_id: st.id, score: basePAS[i], feedback: '', updated_at: ts, sync_status: 'pending' });
-      });
-
-      const notes = [
-        {
-          id: uuid(), student_id: st7A[1].id, subject_id: sMat, date_key: d1,
-          category: 'Prestasi', sentiment: 'Positif',
-          title: 'Aktif membantu teman diskusi',
-          content: 'Alya menjelaskan langkah operasi bilangan negatif kepada kelompoknya dengan sangat sabar.',
-          follow_up_action: 'Rekomedasikan untuk seleksi klub Matematika.',
-          created_at: ts, updated_at: ts, sync_status: 'pending'
-        },
-        {
-          id: uuid(), student_id: st7A[4].id, subject_id: sMat, date_key: d2,
-          category: 'Bimbingan', sentiment: 'Perlu Perhatian',
-          title: 'Kesulitan soal cerita pecahan',
-          content: 'Sering keliru menentukan penyebut saat mengubah soal cerita ke kalimat matematika.',
-          follow_up_action: 'Jadwalkan bimbingan 15 menit setelah jam pelajaran.',
-          created_at: ts, updated_at: ts, sync_status: 'pending'
-        }
-      ];
-
-      await db.class_rooms.bulkPut(classRooms);
-      await db.subjects.bulkPut(subjects);
-      await db.class_subjects.bulkPut(classSubjects);
-      await db.students.bulkPut(students);
-      await db.schedules.bulkPut(schedules);
-      await db.teaching_journals.bulkPut(journals);
-      await db.attendance_records.bulkPut(attendance);
-      await db.assessments.bulkPut(assessments);
-      await db.assessment_scores.bulkPut(scores);
-      await db.student_notes.bulkPut(notes);
-
-      localStorage.setItem(STORAGE_KEYS.IS_DEMO, 'true');
-      localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
-      await reloadAllFromDB();
-    }
-
     async function wipeAllLocalData() {
       for (const tbl of TABLE_NAMES) await db[tbl].clear();
-      localStorage.removeItem(STORAGE_KEYS.IS_DEMO);
+      localStorage.removeItem('jg_is_demo_data');
       localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
       await reloadAllFromDB();
     }
@@ -1432,14 +1282,6 @@
       const box = document.getElementById('global-banner');
       if (!box) return;
       const notices = [];
-      if (localStorage.getItem(STORAGE_KEYS.IS_DEMO) === 'true') {
-        notices.push(`
-          <div class="max-w-7xl mx-auto px-3.5 py-2.5 rounded-xl bg-nb-tertiary/10 border border-nb-tertiary/25 text-nb-tertiary text-xs flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">${icon('info', 'w-4 h-4')}<span><b>Data Contoh Aktif:</b> Coba seluruh fitur atau hapus data contoh saat siap mengisi data sekolah asli.</span></div>
-            <button onclick="confirmResetAllData()" class="px-2.5 py-1 rounded-lg bg-nb-tertiary text-white font-semibold hover:opacity-90 transition">Mulai Kosong</button>
-          </div>
-        `);
-      }
       if (useMemoryFallback) {
         notices.push(`
           <div class="max-w-7xl mx-auto px-3.5 py-2 rounded-xl bg-[#D9822B]/15 border border-[#D9822B]/30 text-[#D9822B] text-xs flex items-center gap-2 mt-2">
@@ -4747,7 +4589,7 @@
       if (obj.selectedAcademicYear) STATE.selectedAcademicYear = obj.selectedAcademicYear;
       if (obj.selectedSemester) STATE.selectedSemester = Number(obj.selectedSemester);
       savePeriodPreference();
-      localStorage.removeItem(STORAGE_KEYS.IS_DEMO);
+      localStorage.removeItem('jg_is_demo_data');
       STATE.pendingRestorePayload = null;
       await reloadAllFromDB();
       closeModal();
@@ -4851,11 +4693,10 @@
                   </div>
                 </div>
                 <div class="rounded-2xl bg-nb-muted p-4 space-y-2">
-                  <h4 class="text-sm font-bold">Data Contoh &amp; Reset</h4>
-                  <p class="text-xs text-nb-subtext">Muat contoh kelas/siswa/agenda untuk mencoba aplikasi, atau hapus seluruh data lokal.</p>
-                  <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button onclick="closeModal(); seedDemoData().then(()=>{renderActiveTab(); showToast('Data contoh dimuat.','success');})" class="py-2.5 rounded-xl bg-nb-tertiary text-white text-xs font-semibold">Muat Data Contoh</button>
-                    <button onclick="closeModal(); confirmResetAllData();" class="py-2.5 rounded-xl bg-[#C93B3B] text-white text-xs font-semibold">Hapus Semua Data</button>
+                  <h4 class="text-sm font-bold">Reset Data Lokal</h4>
+                  <p class="text-xs text-nb-subtext">Kosongkan seluruh data lokal di perangkat ini tanpa menghapus data yang sudah tersimpan di Supabase.</p>
+                  <div class="pt-1">
+                    <button onclick="closeModal(); confirmResetAllData();" class="w-full py-2.5 rounded-xl bg-[#C93B3B] text-white text-xs font-semibold hover:opacity-90 transition">Hapus Semua Data</button>
                   </div>
                 </div>
               </div>
@@ -5003,12 +4844,12 @@
         // 3. Inisialisasi IndexedDB (Dexie.js)
         await initDatabase();
 
-        // 4. Muat data contoh hanya pada kunjungan pertama (belum diinisialisasi)
+        // 4. Selalu mulai dengan data lokal kosong (tanpa data contoh) agar tidak pernah tersinkron ke akun pribadi
+        localStorage.removeItem('jg_is_demo_data');
         if (!localStorage.getItem(STORAGE_KEYS.INITIALIZED)) {
-          await seedDemoData();
-        } else {
-          await reloadAllFromDB();
+          localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
         }
+        await reloadAllFromDB();
 
         // 5. Render UI utama
         STATE.presensiFilters.academicYear = STATE.selectedAcademicYear;
