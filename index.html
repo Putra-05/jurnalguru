@@ -1688,7 +1688,7 @@
             <h3 class="text-base font-bold text-nb-text">Keluar dari Aplikasi?</h3>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-nb-muted">${icon('x', 'w-4 h-4')}</button>
           </div>
-          <p class="text-sm text-nb-subtext leading-relaxed">Anda sudah berada di halaman awal (<b>Jadwal &amp; Beranda</b>). Apakah Anda yakin ingin keluar dari Jurnal Guru? Klik <b>Ya</b> jika anda berada di browser atau klik <b>Tombol Kembali</b> sekali lagi jika anda berada di aplikasi pintasan.</p>
+          <p class="text-sm text-nb-subtext leading-relaxed">Anda sudah berada di halaman awal (<b>Jadwal &amp; Beranda</b>). Apakah Anda yakin ingin keluar dari Jurnal Guru? Klik <b>Ya</b> jika anda berada di browser atau klik <b>Tombol Kembali</b> sekali lagi jika anda berada di aplikasi pintasan</p>
           ${pendingMsg}
           <div class="flex gap-2 justify-end pt-1">
             <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-nb-border text-xs font-semibold hover:bg-nb-muted transition">Batal</button>
@@ -5513,47 +5513,33 @@
     }
 
     /* =====================================================================
-       18. MODAL PENGATURAN: SUPABASE AUTH, SYNC, BACKUP & PANDUAN PWA
+       18. MODAL PENGATURAN: SINKRONISASI & BACKUP DATA
        ===================================================================== */
     function openSettingsModal(activePane = 'sync') {
-      const cfg = getSupabaseConfig();
+      const pane = activePane === 'data' ? 'data' : 'sync';
       const lastSync = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
 
       openModal(`
         <div class="flex flex-col max-h-[90vh]">
           <div class="px-5 py-4 border-b border-nb-border flex items-center justify-between">
-            <h3 class="text-base font-bold">Pengaturan &amp; Sinkronisasi</h3>
+            <h3 class="text-base font-bold">Pengaturan</h3>
             <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-nb-muted">${icon('x', 'w-4 h-4')}</button>
           </div>
           <div class="px-5 pt-3 flex gap-1.5 border-b border-nb-border">
-            ${[['sync', 'Supabase & Sync'], ['data', 'Backup & Data'], ['pwa', 'PWA & Deploy']].map(([id, lbl]) => `
+            ${[['sync', 'Sinkronisasi'], ['data', 'Backup & Data']].map(([id, lbl]) => `
               <button onclick="openSettingsModal('${id}')" class="px-3.5 py-2 text-xs font-semibold border-b-2 transition ${
-                activePane === id ? 'border-nb-primary text-nb-primary' : 'border-transparent text-nb-subtext hover:text-nb-text'
+                pane === id ? 'border-nb-primary text-nb-primary' : 'border-transparent text-nb-subtext hover:text-nb-text'
               }">${lbl}</button>
             `).join('')}
           </div>
           <div class="p-5 overflow-y-auto space-y-4">
-            ${activePane === 'sync' ? `
+            ${pane === 'sync' ? `
               <!-- Status Koneksi -->
               <div class="rounded-2xl bg-nb-muted p-3.5 text-xs space-y-1">
                 <div class="flex justify-between"><span>Jaringan Browser</span><b>${navigator.onLine ? 'Online' : 'Offline'}</b></div>
                 <div class="flex justify-between"><span>Perubahan Lokal Tertunda</span><b>${STATE.pendingCount} baris</b></div>
                 <div class="flex justify-between"><span>Sinkronisasi Terakhir</span><b>${lastSync ? new Date(lastSync).toLocaleString('id-ID') : 'Belum pernah'}</b></div>
                 ${STATE.lastSyncError ? `<div class="text-[#C93B3B] pt-1">Error: ${esc(STATE.lastSyncError)}</div>` : ''}
-              </div>
-
-              <!-- Form Konfigurasi Supabase -->
-              <div class="space-y-2.5">
-                <h4 class="text-xs font-bold uppercase tracking-wider text-nb-subtext">Konfigurasi Project Supabase</h4>
-                <div>
-                  <label class="block text-xs font-semibold mb-1">SUPABASE_URL</label>
-                  <input id="supa-url" type="url" value="${esc(cfg.url)}" placeholder="https://xxxxxxxx.supabase.co" class="w-full px-3 py-2 rounded-xl bg-nb-muted border border-nb-border text-xs font-mono" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold mb-1">SUPABASE_ANON_KEY</label>
-                  <input id="supa-key" type="text" value="${esc(cfg.anonKey)}" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full px-3 py-2 rounded-xl bg-nb-muted border border-nb-border text-xs font-mono" />
-                </div>
-                <button onclick="saveAndReconnectSupabase()" class="w-full py-2.5 rounded-xl bg-nb-tertiary text-white text-xs font-semibold hover:opacity-90">Simpan Konfigurasi Supabase</button>
               </div>
 
               <!-- Auth Supabase -->
@@ -5583,7 +5569,7 @@
               `}
             ` : ''}
 
-            ${activePane === 'data' ? `
+            ${pane === 'data' ? `
               <div class="space-y-3">
                 <div class="rounded-2xl bg-nb-muted p-4 space-y-2">
                   <h4 class="text-sm font-bold">Cadangan &amp; Pemulihan (.json)</h4>
@@ -5603,28 +5589,8 @@
                     <button ${STATE.user && navigator.onLine ? '' : 'disabled'} onclick="closeModal(); openResetEverywhereModal();" class="w-full py-2.5 rounded-xl bg-[#C93B3B] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 ${STATE.user && navigator.onLine ? 'hover:opacity-90' : 'opacity-45 cursor-not-allowed'}">
                       ${icon('trash', 'w-3.5 h-3.5')}<span>Hapus Permanen (Lokal + Supabase)</span>
                     </button>
-                    ${!STATE.user ? `<p class="text-[11px] text-nb-subtext">Login ke akun Supabase di tab <b>Supabase &amp; Sync</b> untuk mengaktifkan penghapusan permanen cloud.</p>` : (!navigator.onLine ? `<p class="text-[11px] text-[#D9822B]">Sedang offline. Hubungkan internet untuk menghapus data di Supabase.</p>` : '')}
+                    ${!STATE.user ? `<p class="text-[11px] text-nb-subtext">Login ke akun Anda di tab <b>Sinkronisasi</b> untuk mengaktifkan penghapusan permanen cloud.</p>` : (!navigator.onLine ? `<p class="text-[11px] text-[#D9822B]">Sedang offline. Hubungkan internet untuk menghapus data di Supabase.</p>` : '')}
                   </div>
-                </div>
-              </div>
-            ` : ''}
-
-            ${activePane === 'pwa' ? `
-              <div class="space-y-3 text-xs leading-relaxed">
-                <div class="rounded-2xl bg-nb-muted p-4 space-y-2">
-                  <h4 class="text-sm font-bold">Status Installasi PWA</h4>
-                  <p class="text-nb-subtext">Aplikasi ini dilengkapi dukungan <b>Service Worker</b> &amp; <b>Manifest PWA</b>. Saat di-host di GitHub Pages (HTTPS), buka di Chrome/Safari lalu pilih <b>"Tambahkan ke Layar Utama" / "Install App"</b> agar bisa dibuka penuh saat tanpa internet di dalam kelas.</p>
-                  <div id="pwa-install-slot"></div>
-                </div>
-                <div class="rounded-2xl border border-nb-border p-4 space-y-1.5">
-                  <h4 class="text-sm font-bold">Ringkasan Deploy GitHub Pages (Gratis)</h4>
-                  <ol class="list-decimal list-inside space-y-1 text-nb-subtext">
-                    <li>Buat repository baru di GitHub (Public).</li>
-                    <li>Upload <code>index.html</code>, <code>manifest.json</code>, dan <code>service-worker.js</code>.</li>
-                    <li>Aktifkan menu <b>Settings → Pages → Branch: main / root</b>.</li>
-                    <li>Jalankan isi <code>supabase_schema.sql</code> di menu <b>SQL Editor</b> dashboard Supabase Anda.</li>
-                    <li>Buka URL GitHub Pages Anda, lalu isi <b>SUPABASE_URL</b> &amp; <b>ANON_KEY</b> di tab Supabase &amp; Sync.</li>
-                  </ol>
                 </div>
               </div>
             ` : ''}
@@ -5633,21 +5599,8 @@
       `, 'max-w-lg');
     }
 
-    async function saveAndReconnectSupabase() {
-      const url = document.getElementById('supa-url').value.trim();
-      const key = document.getElementById('supa-key').value.trim();
-      saveSupabaseConfig(url, key);
-      const ok = await initSupabase();
-      if (ok) {
-        showToast('Konfigurasi Supabase tersimpan. Silakan masuk dengan akun Anda.', 'success');
-        openSettingsModal('sync');
-      } else {
-        showToast('URL atau Anon Key belum lengkap (atau SDK Supabase belum termuat).', 'warning');
-      }
-    }
-
     async function authSignInPassword() {
-      if (!STATE.supabase) { showToast('Simpan SUPABASE_URL dan ANON_KEY terlebih dahulu.', 'warning'); return; }
+      if (!STATE.supabase) { showToast('Layanan sinkronisasi belum siap. Pastikan koneksi internet aktif lalu muat ulang halaman.', 'warning'); return; }
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-pass').value;
       if (!email || !password) { showToast('Isi email dan kata sandi.', 'warning'); return; }
@@ -5661,7 +5614,7 @@
     }
 
     async function authSignUpPassword() {
-      if (!STATE.supabase) { showToast('Simpan SUPABASE_URL dan ANON_KEY terlebih dahulu.', 'warning'); return; }
+      if (!STATE.supabase) { showToast('Layanan sinkronisasi belum siap. Pastikan koneksi internet aktif lalu muat ulang halaman.', 'warning'); return; }
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-pass').value;
       if (!email || password.length < 6) { showToast('Gunakan email valid dan sandi minimal 6 karakter.', 'warning'); return; }
@@ -5671,7 +5624,7 @@
     }
 
     async function authSendMagicLink() {
-      if (!STATE.supabase) { showToast('Simpan SUPABASE_URL dan ANON_KEY terlebih dahulu.', 'warning'); return; }
+      if (!STATE.supabase) { showToast('Layanan sinkronisasi belum siap. Pastikan koneksi internet aktif lalu muat ulang halaman.', 'warning'); return; }
       const email = document.getElementById('auth-email').value.trim();
       if (!email) { showToast('Masukkan email Anda terlebih dahulu.', 'warning'); return; }
       const { error } = await STATE.supabase.auth.signInWithOtp({
