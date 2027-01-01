@@ -7,7 +7,7 @@
    ===================================================================== */
 
 // Naikkan versi setiap kali ada perubahan pada index.html / manifest.json / SW
-const CACHE_NAME = 'jurnal-guru-pwa-v4';
+const CACHE_NAME = 'jurnal-guru-pwa-v5';
 
 // Aset lokal & library CDN yang di-cache agar aplikasi tetap bisa dibuka offline
 const PRECACHE_ASSETS = [
