@@ -282,6 +282,25 @@
       LAST_SYNC: 'jg_last_sync_at'
     };
 
+    const SESSION_NAV_KEY = 'jg_nav_route_v1';
+    const TAB_TITLES = {
+      jadwal: 'Jadwal & Beranda',
+      agenda: 'Agenda Mengajar',
+      presensi: 'Presensi Siswa',
+      nilai: 'Nilai Asesmen',
+      rekap: 'Rekap Semester',
+      siswa: 'Siswa, Catatan & Kelas'
+    };
+
+    const TABS = [
+      { id: 'jadwal', label: 'Jadwal', short: 'Jadwal', icon: 'calendar' },
+      { id: 'agenda', label: 'Agenda', short: 'Agenda', icon: 'book' },
+      { id: 'presensi', label: 'Presensi', short: 'Presensi', icon: 'checkSquare' },
+      { id: 'nilai', label: 'Nilai', short: 'Nilai', icon: 'award' },
+      { id: 'rekap', label: 'Rekap', short: 'Rekap', icon: 'barChart' },
+      { id: 'siswa', label: 'Siswa', short: 'Siswa', icon: 'users' }
+    ];
+
     const DAYS = [
       { id: 1, name: 'Senin', short: 'Sen' },
       { id: 2, name: 'Selasa', short: 'Sel' },
@@ -291,44 +310,30 @@
       { id: 6, name: 'Sabtu', short: 'Sab' }
     ];
 
-    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const MONTHS_LONG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const ATT_META = {
+      H: { label: 'Hadir', bg: 'bg-[#1B8A5A]', soft: 'bg-[#1B8A5A]/15 text-[#1B8A5A] border-[#1B8A5A]/30' },
+      S: { label: 'Sakit', bg: 'bg-[#D9822B]', soft: 'bg-[#D9822B]/15 text-[#D9822B] border-[#D9822B]/30' },
+      I: { label: 'Izin', bg: 'bg-[#2E6FD9]', soft: 'bg-[#2E6FD9]/15 text-[#2E6FD9] border-[#2E6FD9]/30' },
+      A: { label: 'Alfa', bg: 'bg-[#C93B3B]', soft: 'bg-[#C93B3B]/15 text-[#C93B3B] border-[#C93B3B]/30' }
+    };
 
     const ASSESSMENT_TYPES = ['Tugas', 'Kuis', 'Ulangan Harian', 'PTS', 'PAS', 'Praktik'];
     const HARIAN_TYPES = ['Tugas', 'Kuis', 'Ulangan Harian', 'Praktik'];
-
     const NOTE_CATEGORIES = ['Akademik', 'Sikap & Perilaku', 'Prestasi', 'Bimbingan'];
     const NOTE_SENTIMENTS = ['Positif', 'Netral', 'Perlu Perhatian'];
-
-    const SUBJECT_COLOR_PRESETS = [
-      '#135D54', '#2C5B8F', '#D96B27', '#1B8A5A', '#7C3AED',
-      '#B45309', '#BE185D', '#0F766E', '#4338CA', '#C93B3B'
-    ];
-
-    const ATT_META = {
-      H: { label: 'Hadir', color: '#1B8A5A', bg: 'bg-[#1B8A5A]', soft: 'bg-[#1B8A5A]/15 text-[#1B8A5A] border-[#1B8A5A]/30' },
-      S: { label: 'Sakit', color: '#D9822B', bg: 'bg-[#D9822B]', soft: 'bg-[#D9822B]/15 text-[#D9822B] border-[#D9822B]/30' },
-      I: { label: 'Izin',  color: '#2E6FD9', bg: 'bg-[#2E6FD9]', soft: 'bg-[#2E6FD9]/15 text-[#2E6FD9] border-[#2E6FD9]/30' },
-      A: { label: 'Alfa',  color: '#C93B3B', bg: 'bg-[#C93B3B]', soft: 'bg-[#C93B3B]/15 text-[#C93B3B] border-[#C93B3B]/30' }
-    };
-
     const SENTIMENT_META = {
       'Positif': 'bg-[#1B8A5A]/15 text-[#1B8A5A] border-[#1B8A5A]/30',
-      'Netral': 'bg-nb-muted text-nb-subtext border-nb-border',
+      'Netral': 'bg-nb-tertiary/15 text-nb-tertiary border-nb-tertiary/30',
       'Perlu Perhatian': 'bg-[#C93B3B]/15 text-[#C93B3B] border-[#C93B3B]/30'
     };
 
-    const TABS = [
-      { id: 'jadwal',   label: 'Jadwal',   icon: 'calendar' },
-      { id: 'agenda',   label: 'Agenda',   icon: 'book' },
-      { id: 'presensi', label: 'Presensi', icon: 'checkSquare' },
-      { id: 'nilai',    label: 'Nilai',    icon: 'award' },
-      { id: 'rekap',    label: 'Rekap',    icon: 'barChart' },
-      { id: 'siswa',    label: 'Siswa',    icon: 'users' }
+    const SUBJECT_COLOR_PRESETS = [
+      '#135D54', '#D96B27', '#2C5B8F', '#1B8A5A', '#7C3AED',
+      '#C93B3B', '#B45309', '#0F766E', '#4F46E5', '#BE185D'
     ];
 
-    /* Nama 10 tabel wajib untuk IndexedDB & Supabase */
-    const TABLE_NAMES = [
+    // Urutan tabel induk -> anak agar patuh Foreign Key saat sinkronisasi ke Supabase
+    const TABLE_SYNC_ORDER = [
       'class_rooms',
       'subjects',
       'class_subjects',
@@ -341,71 +346,49 @@
       'student_notes'
     ];
 
-    /* Urutan hapus anak -> induk agar aman dari relasi Foreign Key di Supabase */
-    const DELETE_TABLE_ORDER = [
-      'assessment_scores',
-      'student_notes',
-      'attendance_records',
-      'teaching_journals',
-      'assessments',
-      'schedules',
-      'students',
-      'class_subjects',
-      'subjects',
-      'class_rooms'
-    ];
+    // Urutan penghapusan anak -> induk untuk fitur Hapus Permanen (Lokal + Supabase)
+    const DELETE_TABLE_ORDER = [...TABLE_SYNC_ORDER].reverse();
 
     /* =====================================================================
        2. STATE GLOBAL APLIKASI
        ===================================================================== */
     const STATE = {
       activeTab: 'jadwal',
-      selectedAcademicYear: '',
-      selectedSemester: 1, // 1 = Ganjil (Jul-Des), 2 = Genap (Jan-Jun)
-
-      // Sub-state Tab Jadwal
-      scheduleDayFilter: 0, // 0 = Semua, 1..6 = Senin..Sabtu
-
-      // Sub-state Tab Agenda
+      theme: 'light',
+      selectedAcademicYear: '2026/2027',
+      selectedSemester: 1,
+      scheduleDayFilter: 0,
       agendaSearch: '',
       agendaScheduleFilter: '',
-      agendaStatusFilter: 'all', // all | done | todo
-
-      // Sub-state Tab Presensi
-      presensiMode: 'matrix', // matrix | batch
-      presensiFilters: { academicYear: '', classId: '', semester: 1, subjectId: '' },
-      presensiBatchContext: null, // { classId, subjectId, dateKey, fromJournalId }
-      presensiBatchDraft: {}, // { studentId: { status, note } }
-
-      // Sub-state Tab Nilai
-      nilaiMode: 'matrix', // matrix | batch
-      nilaiFilters: { academicYear: '', classId: '', semester: 1, subjectId: '' },
+      agendaStatusFilter: 'all',
+      presensiMode: 'matrix',
+      presensiFilters: { academicYear: '2026/2027', semester: 1, classId: '', subjectId: '' },
+      presensiBatchContext: null,
+      presensiBatchDraft: {},
+      nilaiMode: 'matrix',
+      nilaiFilters: { academicYear: '2026/2027', semester: 1, classId: '', subjectId: '' },
       nilaiBatchAssessmentId: null,
-      nilaiBatchDraft: {}, // { studentId: { score, feedback } }
-
-      // Sub-state Tab Rekap
-      rekapSubTab: 'presensi', // presensi | nilai | catatan
+      nilaiBatchDraft: {},
+      rekapSubTab: 'presensi',
       rekapFilters: { classId: '', subjectId: '' },
       rekapNoteSentiment: 'all',
-
-      // Sub-state Tab Siswa
-      siswaSubTab: 'catatan', // catatan | siswa | master
-      siswaClassFilter: '',
-      siswaSearch: '',
+      siswaSubTab: 'catatan',
       noteStudentFilter: '',
       noteSentimentFilter: 'all',
-
-      // Status Sinkronisasi & Auth Supabase
+      siswaClassFilter: '',
+      siswaSearch: '',
+      pendingStudentImport: null,
+      pendingRestorePayload: null,
       supabase: null,
       user: null,
+      authListenerBound: false,
       offlineOnly: localStorage.getItem(STORAGE_KEYS.OFFLINE_MODE) === 'true',
-      syncStatus: 'local', // local | offline | syncing | synced | pending | error
-      pendingCount: 0,
+      syncStatus: 'local',
       syncInProgress: false,
       wipeInProgress: false,
+      syncTimer: null,
+      pendingCount: 0,
       lastSyncError: '',
-
-      // Cache memori data aktif (di-reload cepat dari IndexedDB)
       data: {
         class_rooms: [],
         subjects: [],
@@ -417,58 +400,53 @@
         assessments: [],
         assessment_scores: [],
         student_notes: []
-      },
-
-      // Flag modal backup/import
-      pendingRestorePayload: null,
-      pendingStudentImport: null
+      }
     };
 
     /* =====================================================================
-       3. IKON INLINE SVG (100% bekerja offline tanpa flash)
+       3. HELPER IKON SVG (Lucide-style, 100% offline tanpa icon font)
        ===================================================================== */
     const ICON_PATHS = {
-      calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-      book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6M8 11h8"/>',
-      checkSquare: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 12 2 2 4-4"/>',
+      calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+      book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+      checkSquare: '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
       award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
-      barChart: '<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/>',
-      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-      plus: '<path d="M12 5v14M5 12h14"/>',
-      edit: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
-      trash: '<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
-      search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
-      sync: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
-      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
-      moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-      settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
+      barChart: '<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+      edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+      trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+      clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+      mapPin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+      search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+      check: '<polyline points="20 6 9 17 4 12"/>',
+      x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+      info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
       download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
       upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
-      check: '<polyline points="20 6 9 17 4 12"/>',
-      x: '<path d="M18 6 6 18M6 6l12 12"/>',
-      chevronDown: '<path d="m6 9 6 6 6-6"/>',
-      chevronLeft: '<path d="m15 18-6-6 6-6"/>',
-      clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
-      mapPin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+      chevronLeft: '<polyline points="15 18 9 12 15 6"/>',
+      chevronDown: '<polyline points="6 9 12 15 18 9"/>',
+      note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
+      clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
       fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
-      clipboard: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
-      printer: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>',
-      note: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-      cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
-      info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'
+      printer: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+      sync: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+      settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.41 1.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+      sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+      wifiOff: '<line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>'
     };
 
     function icon(name, cls = 'w-4 h-4') {
-      const path = ICON_PATHS[name] || ICON_PATHS.info;
-      return `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+      const inner = ICON_PATHS[name] || ICON_PATHS.info;
+      return `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
     }
 
     /* =====================================================================
-       4. UTILITAS UMUM (Tanggal, UUID, Escaping, Periode Akademik)
+       4. UTILITAS UMUM (ESCAPE HTML, TANGGAL, PERIODE, RUMUS NILAI, RELASI)
        ===================================================================== */
-    function esc(val) {
-      if (val === null || val === undefined) return '';
-      return String(val)
+    function esc(value) {
+      return String(value ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -480,11 +458,9 @@
       if (window.crypto && typeof window.crypto.randomUUID === 'function') {
         return window.crypto.randomUUID();
       }
-      // Fallback RFC4122 v4 untuk browser/konteks non-HTTPS
-      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
         const r = Math.random() * 16 | 0;
-        const v = c === 'x' ? r : (r & 0x3 | 0x8);
-        return v.toString(16);
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
       });
     }
 
@@ -492,6 +468,12 @@
       return new Date().toISOString();
     }
 
+    function parseDateMs(iso) {
+      const t = Date.parse(iso || '');
+      return Number.isFinite(t) ? t : 0;
+    }
+
+    // Tanggal lokal perangkat (YYYY-MM-DD) agar tidak bergeser akibat UTC di WIB/WITA/WIT
     function todayKey() {
       const d = new Date();
       const y = d.getFullYear();
@@ -501,693 +483,935 @@
     }
 
     function getTodayDayOfWeek() {
-      const d = new Date().getDay(); // 0=Minggu .. 6=Sabtu
-      return d === 0 ? 1 : d; // Jika Minggu, tampilkan default Senin (1) saat sorot slot
+      const g = new Date().getDay();
+      return g >= 1 && g <= 6 ? g : 1;
     }
 
     function isTodayDayId(dayId) {
-      return new Date().getDay() === dayId;
+      return new Date().getDay() === Number(dayId);
+    }
+
+    function parseDateParts(dateKey) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateKey || ''));
+      if (!m) {
+        const d = new Date();
+        return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
+      }
+      return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
     }
 
     function getAcademicYearFromDate(dateKey) {
-      const parts = (dateKey || todayKey()).split('-').map(Number);
-      const y = parts[0] || new Date().getFullYear();
-      const m = parts[1] || (new Date().getMonth() + 1);
+      const { y, m } = parseDateParts(dateKey);
       return m >= 7 ? `${y}/${y + 1}` : `${y - 1}/${y}`;
     }
 
     function getSemesterFromDate(dateKey) {
-      const parts = (dateKey || todayKey()).split('-').map(Number);
-      const m = parts[1] || (new Date().getMonth() + 1);
+      const { m } = parseDateParts(dateKey);
       return m >= 7 ? 1 : 2;
     }
 
-    function matchesPeriod(dateKey, targetYear, targetSemester) {
+    function semesterLabel(smt) {
+      const n = Number(smt);
+      if (n === 1) return 'Smt 1 (Ganjil)';
+      if (n === 2) return 'Smt 2 (Genap)';
+      return 'Semua Semester';
+    }
+
+    function semesterDateRange(academicYear, smt) {
+      const parts = String(academicYear || '2026/2027').split('/');
+      const y1 = Number(parts[0]) || new Date().getFullYear();
+      const y2 = Number(parts[1]) || (y1 + 1);
+      const n = Number(smt);
+      if (n === 1) return { from: `${y1}-07-01`, to: `${y1}-12-31` };
+      if (n === 2) return { from: `${y2}-01-01`, to: `${y2}-06-30` };
+      return { from: `${y1}-07-01`, to: `${y2}-06-30` };
+    }
+
+    function matchesPeriod(dateKey, academicYear, smt) {
       if (!dateKey) return false;
-      const y = getAcademicYearFromDate(dateKey);
-      if (targetYear && y !== targetYear) return false;
-      const s = getSemesterFromDate(dateKey);
-      if (Number(targetSemester) !== 0 && s !== Number(targetSemester)) return false;
+      if (academicYear && getAcademicYearFromDate(dateKey) !== academicYear) return false;
+      const n = Number(smt);
+      if (n === 1 || n === 2) {
+        return getSemesterFromDate(dateKey) === n;
+      }
       return true;
     }
 
-    function formatDateIndo(dateKey, includeDay = true) {
+    function autoSwitchPeriodByDate(dateKey, explicitYear = null) {
+      const nextYear = explicitYear || getAcademicYearFromDate(dateKey);
+      const nextSmt = getSemesterFromDate(dateKey);
+      let changed = false;
+      if (nextYear && nextYear !== STATE.selectedAcademicYear) {
+        STATE.selectedAcademicYear = nextYear;
+        changed = true;
+      }
+      if (!explicitYear && nextSmt !== STATE.selectedSemester) {
+        STATE.selectedSemester = nextSmt;
+        changed = true;
+      }
+      if (changed) savePeriodPreference();
+    }
+
+    const ID_DAYS_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const ID_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const ID_MONTHS_LONG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+    function formatDateIndo(dateKey, withDay = true) {
       if (!dateKey) return '-';
-      const parts = dateKey.split('-').map(Number);
-      if (parts.length !== 3) return dateKey;
-      const d = new Date(parts[0], parts[1] - 1, parts[2]);
-      const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-      const base = `${parts[2]} ${MONTHS_SHORT[parts[1] - 1] || ''} ${parts[0]}`;
-      return includeDay ? `${dayNames[d.getDay()]}, ${base}` : base;
+      const { y, m, d } = parseDateParts(dateKey);
+      const base = `${d} ${ID_MONTHS_SHORT[m - 1] || ''} ${y}`;
+      if (!withDay) return base;
+      const dow = new Date(y, m - 1, d).getDay();
+      return `${ID_DAYS_SHORT[dow] || ''}, ${base}`;
     }
 
     function formatShortDate(dateKey) {
       if (!dateKey) return '-';
-      const parts = dateKey.split('-');
-      if (parts.length !== 3) return dateKey;
-      return `${Number(parts[2])}/${Number(parts[1])}`;
+      const { m, d } = parseDateParts(dateKey);
+      return `${d} ${ID_MONTHS_SHORT[m - 1] || ''}`;
     }
 
     function formatLongDate(dateKey) {
       if (!dateKey) return '-';
-      const parts = dateKey.split('-').map(Number);
-      if (parts.length !== 3) return dateKey;
-      return `${parts[2]} ${MONTHS_LONG[parts[1] - 1] || ''} ${parts[0]}`;
+      const { y, m, d } = parseDateParts(dateKey);
+      return `${d} ${ID_MONTHS_LONG[m - 1] || ''} ${y}`;
     }
 
-    function semesterLabel(smt) {
-      if (Number(smt) === 1) return 'Smt 1 (Ganjil)';
-      if (Number(smt) === 2) return 'Smt 2 (Genap)';
-      return 'Semua Semester';
+    function parseNumberSafe(val) {
+      if (val === null || val === undefined) return null;
+      const str = String(val).trim().replace(',', '.');
+      if (str === '') return null;
+      const num = Number(str);
+      return Number.isFinite(num) ? num : null;
     }
 
-    function semesterDateRange(academicYear, semester) {
-      const [yStart, yEnd] = (academicYear || getAcademicYearFromDate(todayKey())).split('/').map(Number);
-      if (Number(semester) === 1) return { from: `${yStart}-07-01`, to: `${yStart}-12-31` };
-      if (Number(semester) === 2) return { from: `${yEnd}-01-01`, to: `${yEnd}-06-30` };
-      return { from: `${yStart}-07-01`, to: `${yEnd}-06-30` };
+    function normalizeScore(rawVal, maxScore) {
+      const n = parseNumberSafe(rawVal);
+      const mx = Number(maxScore) || 100;
+      if (n === null || mx <= 0) return null;
+      return (n / mx) * 100;
     }
 
-    function getAvailableAcademicYears() {
-      const set = new Set([getAcademicYearFromDate(todayKey()), STATE.selectedAcademicYear]);
-      STATE.data.class_rooms.forEach(c => { if (c.academic_year) set.add(c.academic_year); });
-      STATE.data.teaching_journals.forEach(j => { if (j.date_key) set.add(getAcademicYearFromDate(j.date_key)); });
-      STATE.data.attendance_records.forEach(a => { if (a.date_key) set.add(getAcademicYearFromDate(a.date_key)); });
-      STATE.data.assessments.forEach(a => { if (a.date_key) set.add(getAcademicYearFromDate(a.date_key)); });
-      return Array.from(set).filter(Boolean).sort().reverse();
+    /**
+     * Rumus Nilai Akhir:
+     * - Harian (Tugas, Kuis, Ulangan Harian, Praktik): 80%
+     * - PTS: 10%
+     * - PAS: 10%
+     * Normalisasi otomatis ke skala 100 & proporsional bila ada komponen kosong.
+     */
+    function calculateStudentGradeSummary(studentId, assessments) {
+      const perAssessment = {};
+      let hSum = 0, hW = 0;
+      let ptsSum = 0, ptsW = 0;
+      let pasSum = 0, pasW = 0;
+
+      for (const a of (assessments || [])) {
+        const sc = STATE.data.assessment_scores.find(x => x.assessment_id === a.id && x.student_id === studentId);
+        if (!sc) continue;
+        const raw = parseNumberSafe(sc.score);
+        if (raw === null) continue;
+        const norm = normalizeScore(raw, a.max_score);
+        if (norm === null) continue;
+        const weight = Number(a.weight) > 0 ? Number(a.weight) : 1;
+
+        perAssessment[a.id] = { raw, norm };
+        if (a.type === 'PTS') {
+          ptsSum += norm * weight;
+          ptsW += weight;
+        } else if (a.type === 'PAS') {
+          pasSum += norm * weight;
+          pasW += weight;
+        } else if (HARIAN_TYPES.includes(a.type)) {
+          hSum += norm * weight;
+          hW += weight;
+        }
+      }
+
+      const harianAvg = hW > 0 ? hSum / hW : null;
+      const ptsAvg = ptsW > 0 ? ptsSum / ptsW : null;
+      const pasAvg = pasW > 0 ? pasSum / pasW : null;
+
+      let weightedSum = 0;
+      let activeWeight = 0;
+      if (harianAvg !== null) { weightedSum += harianAvg * 80; activeWeight += 80; }
+      if (ptsAvg !== null) { weightedSum += ptsAvg * 10; activeWeight += 10; }
+      if (pasAvg !== null) { weightedSum += pasAvg * 10; activeWeight += 10; }
+
+      const finalScore = activeWeight > 0 ? weightedSum / activeWeight : null;
+      return { perAssessment, harianAvg, ptsAvg, pasAvg, finalScore };
     }
 
-    function downloadFile(filename, content, mimeType) {
-      const blob = content instanceof Blob ? content : new Blob([content], { type: mimeType });
+    function gradePredicate(score) {
+      if (score === null || score === undefined || !Number.isFinite(Number(score))) {
+        return { label: '-', cls: 'bg-nb-muted text-nb-subtext' };
+      }
+      const s = Number(score);
+      if (s >= 90) return { label: 'Sangat Baik (A)', cls: 'bg-[#1B8A5A]/15 text-[#1B8A5A]' };
+      if (s >= 80) return { label: 'Baik (B)', cls: 'bg-nb-tertiary/15 text-nb-tertiary' };
+      if (s >= 70) return { label: 'Cukup (C)', cls: 'bg-[#D9822B]/15 text-[#D9822B]' };
+      return { label: 'Perlu Bimbingan', cls: 'bg-[#C93B3B]/15 text-[#C93B3B]' };
+    }
+
+    function downloadFile(filename, content, mimeType = 'application/octet-stream') {
+      const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function debounce(fn, delay = 2500) {
-      let timer;
-      return (...args) => {
-        clearTimeout(timer);
-        timer = setTimeout(() => fn(...args), delay);
-      };
-    }
-
-    function parseNumberSafe(val) {
-      if (val === '' || val === null || val === undefined) return null;
-      const n = Number(String(val).replace(',', '.'));
-      return Number.isFinite(n) ? n : null;
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
     }
 
     function getClassSubjectKey(classId, subjectId) {
       return `${classId}__${subjectId}`;
     }
 
-    /* =====================================================================
-       5. LAPISAN PENYIMPANAN OFFLINE-FIRST (IndexedDB via Dexie.js + Fallback)
-       ===================================================================== */
-    let db = null;
-    let useMemoryFallback = false;
-
-    function createFallbackStore() {
-      // Fallback transparan ke localStorage jika CDN Dexie.js belum ter-cache saat offline cold-start
-      const LS_PREFIX = 'jg_fb_';
-      const store = {};
-      TABLE_NAMES.forEach(tbl => {
-        const readAll = () => {
-          try { return JSON.parse(localStorage.getItem(LS_PREFIX + tbl) || '[]'); }
-          catch { return []; }
-        };
-        const writeAll = (arr) => localStorage.setItem(LS_PREFIX + tbl, JSON.stringify(arr));
-        store[tbl] = {
-          async toArray() { return readAll(); },
-          async get(id) { return readAll().find(r => r.id === id) || null; },
-          async put(item) {
-            const arr = readAll();
-            const idx = arr.findIndex(r => r.id === item.id);
-            if (idx >= 0) arr[idx] = item; else arr.push(item);
-            writeAll(arr);
-            return item.id;
-          },
-          async bulkPut(items) {
-            const arr = readAll();
-            const map = new Map(arr.map(r => [r.id, r]));
-            items.forEach(it => map.set(it.id, it));
-            writeAll(Array.from(map.values()));
-          },
-          async clear() { writeAll([]); }
-        };
+    function getAvailableAcademicYears() {
+      const set = new Set();
+      set.add(getAcademicYearFromDate(todayKey()));
+      if (STATE.selectedAcademicYear) set.add(STATE.selectedAcademicYear);
+      STATE.data.class_rooms.forEach(c => {
+        if (c.academic_year) set.add(c.academic_year);
       });
-      return store;
+      return Array.from(set).sort().reverse();
     }
 
-    async function initDatabase() {
-      if (window.Dexie) {
-        try {
-          db = new window.Dexie('JurnalGuruDB_v1');
-          db.version(1).stores({
-            class_rooms: 'id, academic_year, sync_status, updated_at',
-            subjects: 'id, code, sync_status, updated_at',
-            class_subjects: 'id, class_id, subject_id, sync_status, updated_at',
-            students: 'id, class_id, nis, sync_status, updated_at',
-            schedules: 'id, class_id, subject_id, day_of_week, sync_status, updated_at',
-            teaching_journals: 'id, class_id, subject_id, schedule_id, date_key, sync_status, updated_at',
-            attendance_records: 'id, [student_id+subject_id+date_key], student_id, class_id, subject_id, date_key, sync_status, updated_at',
-            assessments: 'id, class_id, subject_id, type, date_key, sync_status, updated_at',
-            assessment_scores: 'id, [assessment_id+student_id], assessment_id, student_id, sync_status, updated_at',
-            student_notes: 'id, student_id, subject_id, date_key, sentiment, sync_status, updated_at'
-          });
-          await db.open();
-          useMemoryFallback = false;
-        } catch (err) {
-          console.warn('Dexie gagal dibuka, beralih ke localStorage fallback:', err);
-          db = createFallbackStore();
-          useMemoryFallback = true;
-        }
-      } else {
-        db = createFallbackStore();
-        useMemoryFallback = true;
+    function getClassesInYear(ay = STATE.selectedAcademicYear) {
+      return STATE.data.class_rooms
+        .filter(c => c.academic_year === ay)
+        .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    }
+
+    function getClassById(id) {
+      return STATE.data.class_rooms.find(c => c.id === id) || null;
+    }
+
+    function getSubjectById(id) {
+      return STATE.data.subjects.find(s => s.id === id) || null;
+    }
+
+    function getStudentById(id) {
+      return STATE.data.students.find(s => s.id === id) || null;
+    }
+
+    function getStudentsByClass(classId) {
+      return STATE.data.students
+        .filter(s => s.class_id === classId)
+        .sort((a, b) => (a.full_name || '').localeCompare(b.full_name || ''));
+    }
+
+    function getSubjectsForClass(classId) {
+      const linkedIds = STATE.data.class_subjects
+        .filter(cs => cs.class_id === classId)
+        .map(cs => cs.subject_id);
+      if (!linkedIds.length) {
+        return [...STATE.data.subjects].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
       }
+      const idSet = new Set(linkedIds);
+      const list = STATE.data.subjects
+        .filter(s => idSet.has(s.id))
+        .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      return list.length ? list : [...STATE.data.subjects].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    }
+
+    function getSchedulesInPeriod() {
+      const classIds = new Set(getClassesInYear().map(c => c.id));
+      return STATE.data.schedules
+        .filter(sc => classIds.has(sc.class_id))
+        .sort((a, b) => Number(a.day_of_week) - Number(b.day_of_week) || String(a.start_time || '').localeCompare(String(b.start_time || '')));
+    }
+
+    function getNextMeetingNumber(classId, subjectId, dateKey) {
+      const ay = getAcademicYearFromDate(dateKey || todayKey());
+      const smt = getSemesterFromDate(dateKey || todayKey());
+      const maxNum = STATE.data.teaching_journals
+        .filter(j => j.class_id === classId && j.subject_id === subjectId && matchesPeriod(j.date_key, ay, smt))
+        .reduce((mx, j) => Math.max(mx, Number(j.meeting_number) || 0), 0);
+      return maxNum + 1;
+    }
+
+    function ensureValidFilterSelections() {
+      const activeClasses = getClassesInYear(STATE.selectedAcademicYear);
+      const activeIds = new Set(activeClasses.map(c => c.id));
+      if (!activeIds.has(STATE.rekapFilters.classId)) STATE.rekapFilters.classId = activeClasses[0]?.id || '';
+      if (!activeIds.has(STATE.siswaClassFilter)) STATE.siswaClassFilter = activeClasses[0]?.id || '';
+
+      const pClasses = getClassesInYear(STATE.presensiFilters.academicYear || STATE.selectedAcademicYear);
+      if (!pClasses.some(c => c.id === STATE.presensiFilters.classId)) {
+        STATE.presensiFilters.classId = pClasses[0]?.id || '';
+      }
+
+      const nClasses = getClassesInYear(STATE.nilaiFilters.academicYear || STATE.selectedAcademicYear);
+      if (!nClasses.some(c => c.id === STATE.nilaiFilters.classId)) {
+        STATE.nilaiFilters.classId = nClasses[0]?.id || '';
+      }
+    }
+
+    /* =====================================================================
+       5. MANAJEMEN TEMA (TERANG / GELAP)
+       ===================================================================== */
+    function applyTheme(mode) {
+      const isDark = mode === 'dark';
+      STATE.theme = isDark ? 'dark' : 'light';
+      document.documentElement.classList.toggle('dark', isDark);
+      try { localStorage.setItem(STORAGE_KEYS.THEME, STATE.theme); } catch {}
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isDark ? '#111615' : '#135D54');
+      const btn = document.getElementById('btn-theme-toggle');
+      if (btn) btn.innerHTML = icon(isDark ? 'sun' : 'moon', 'w-4 h-4');
+    }
+
+    function toggleTheme() {
+      applyTheme(STATE.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    /* =====================================================================
+       6. PREFERENSI PERIODE AKADEMIK GLOBAL
+       ===================================================================== */
+    function loadPeriodPreference() {
+      const defYear = getAcademicYearFromDate(todayKey());
+      const defSmt = getSemesterFromDate(todayKey());
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.PERIOD);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.academicYear) STATE.selectedAcademicYear = parsed.academicYear;
+          else STATE.selectedAcademicYear = defYear;
+          if (Number(parsed?.semester) === 1 || Number(parsed?.semester) === 2) {
+            STATE.selectedSemester = Number(parsed.semester);
+          } else {
+            STATE.selectedSemester = defSmt;
+          }
+          return;
+        }
+      } catch {}
+      STATE.selectedAcademicYear = defYear;
+      STATE.selectedSemester = defSmt;
+    }
+
+    function savePeriodPreference() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PERIOD, JSON.stringify({
+          academicYear: STATE.selectedAcademicYear,
+          semester: STATE.selectedSemester
+        }));
+      } catch {}
+    }
+
+    function updatePeriodLabels() {
+      const shortTxt = `${STATE.selectedAcademicYear} • Smt ${STATE.selectedSemester}`;
+      const longTxt = `${STATE.selectedAcademicYear} • ${semesterLabel(STATE.selectedSemester)}`;
+      const sb = document.getElementById('sidebar-period-label');
+      const hd = document.getElementById('header-period-text');
+      if (sb) sb.textContent = shortTxt;
+      if (hd) hd.textContent = longTxt;
+    }
+
+    /* =====================================================================
+       7. DATABASE LOKAL (DEXIE.JS / INDEXEDDB) & OPERASI CRUD
+       ===================================================================== */
+    let db = null;
+
+    async function initDatabase() {
+      if (!window.Dexie) {
+        throw new Error('Library Dexie.js belum termuat. Periksa koneksi internet saat membuka aplikasi pertama kali.');
+      }
+      db = new Dexie('JurnalGuruDB');
+      db.version(1).stores({
+        class_rooms: 'id, academic_year, sync_status, updated_at',
+        subjects: 'id, code, sync_status, updated_at',
+        class_subjects: 'id, class_id, subject_id, sync_status, updated_at',
+        students: 'id, class_id, nis, sync_status, updated_at',
+        schedules: 'id, class_id, subject_id, day_of_week, sync_status, updated_at',
+        teaching_journals: 'id, class_id, subject_id, schedule_id, date_key, sync_status, updated_at',
+        attendance_records: 'id, student_id, class_id, subject_id, date_key, sync_status, updated_at',
+        assessments: 'id, class_id, subject_id, type, date_key, sync_status, updated_at',
+        assessment_scores: 'id, assessment_id, student_id, sync_status, updated_at',
+        student_notes: 'id, student_id, subject_id, date_key, sentiment, sync_status, updated_at'
+      });
+      await db.open();
     }
 
     async function reloadAllFromDB() {
-      for (const tbl of TABLE_NAMES) {
-        const all = await db[tbl].toArray();
-        STATE.data[tbl] = all.filter(r => r.sync_status !== 'deleted');
+      if (!db) return;
+      let pendingTotal = 0;
+      for (const tbl of TABLE_SYNC_ORDER) {
+        const rows = await db[tbl].toArray();
+        pendingTotal += rows.filter(r => r.sync_status === 'pending' || r.sync_status === 'deleted').length;
+        STATE.data[tbl] = rows.filter(r => r.sync_status !== 'deleted');
       }
-      await refreshPendingCount();
+      STATE.pendingCount = pendingTotal;
       ensureValidFilterSelections();
-    }
-
-    async function refreshPendingCount() {
-      let count = 0;
-      for (const tbl of TABLE_NAMES) {
-        const all = await db[tbl].toArray();
-        count += all.filter(r => r.sync_status === 'pending' || r.sync_status === 'deleted').length;
-      }
-      STATE.pendingCount = count;
       updateSyncBadge();
     }
 
-    function decorateForSave(record, isNew = false) {
+    async function dbPut(table, rec) {
+      const uid = STATE.user ? STATE.user.id : (rec.user_id || null);
+      const item = {
+        ...rec,
+        user_id: uid,
+        updated_at: nowIso(),
+        sync_status: 'pending'
+      };
+      await db[table].put(item);
+      await reloadAllFromDB();
+      scheduleAutoSync();
+      return item;
+    }
+
+    async function dbBulkPut(table, recs) {
+      if (!recs || !recs.length) return;
       const ts = nowIso();
-      const out = { ...record };
-      if (!out.id) out.id = uuid();
-      if (isNew && !out.created_at && out.created_at !== undefined) out.created_at = ts;
-      out.user_id = STATE.user ? STATE.user.id : (out.user_id || null);
-      out.updated_at = ts;
-      out.sync_status = 'pending';
-      return out;
-    }
-
-    async function dbPut(table, record) {
-      const row = decorateForSave(record, false);
-      await db[table].put(row);
+      const uid = STATE.user ? STATE.user.id : null;
+      const items = recs.map(r => ({
+        ...r,
+        user_id: uid || r.user_id || null,
+        updated_at: ts,
+        sync_status: 'pending'
+      }));
+      await db[table].bulkPut(items);
       await reloadAllFromDB();
       scheduleAutoSync();
-      return row;
-    }
-
-    async function dbBulkPut(table, records) {
-      if (!records.length) return;
-      const rows = records.map(r => decorateForSave(r, false));
-      await db[table].bulkPut(rows);
-      await reloadAllFromDB();
-      scheduleAutoSync();
-      return rows;
     }
 
     async function dbSoftDelete(table, id) {
+      if (!id) return;
       const existing = await db[table].get(id);
       if (!existing) return;
-      existing.sync_status = 'deleted';
-      existing.updated_at = nowIso();
-      await db[table].put(existing);
+      await db[table].put({
+        ...existing,
+        user_id: (STATE.user ? STATE.user.id : null) || existing.user_id || null,
+        sync_status: 'deleted',
+        updated_at: nowIso()
+      });
       await reloadAllFromDB();
       scheduleAutoSync();
     }
 
-    /* Hapus berjenjang lembut saat hapus kelas/siswa/asesmen */
-    async function dbDeleteClassCascade(classId) {
-      await dbSoftDelete('class_rooms', classId);
-      const links = (await db.class_subjects.toArray()).filter(r => r.class_id === classId && r.sync_status !== 'deleted');
-      for (const l of links) await dbSoftDelete('class_subjects', l.id);
-      const studs = (await db.students.toArray()).filter(r => r.class_id === classId && r.sync_status !== 'deleted');
-      for (const s of studs) await dbDeleteStudentCascade(s.id);
-      const scheds = (await db.schedules.toArray()).filter(r => r.class_id === classId && r.sync_status !== 'deleted');
-      for (const sc of scheds) await dbSoftDelete('schedules', sc.id);
-      const jrn = (await db.teaching_journals.toArray()).filter(r => r.class_id === classId && r.sync_status !== 'deleted');
-      for (const j of jrn) await dbSoftDelete('teaching_journals', j.id);
-      const att = (await db.attendance_records.toArray()).filter(r => r.class_id === classId && r.sync_status !== 'deleted');
-      for (const a of att) await dbSoftDelete('attendance_records', a.id);
-      const ass = (await db.assessments.toArray()).filter(r => r.class_id === classId && r.sync_status !== 'deleted');
-      for (const a of ass) await dbDeleteAssessmentCascade(a.id);
+    async function dbDeleteAssessmentCascade(assessmentId) {
+      const ts = nowIso();
+      const uid = STATE.user ? STATE.user.id : null;
+      const scores = (await db.assessment_scores.toArray())
+        .filter(sc => sc.assessment_id === assessmentId && sc.sync_status !== 'deleted')
+        .map(sc => ({ ...sc, user_id: uid || sc.user_id || null, sync_status: 'deleted', updated_at: ts }));
+      if (scores.length) await db.assessment_scores.bulkPut(scores);
+
+      const ass = await db.assessments.get(assessmentId);
+      if (ass) {
+        await db.assessments.put({ ...ass, user_id: uid || ass.user_id || null, sync_status: 'deleted', updated_at: ts });
+      }
+      await reloadAllFromDB();
+      scheduleAutoSync();
     }
 
     async function dbDeleteStudentCascade(studentId) {
-      await dbSoftDelete('students', studentId);
+      const ts = nowIso();
+      const uid = STATE.user ? STATE.user.id : null;
+      const mark = (rows) => rows.map(r => ({ ...r, user_id: uid || r.user_id || null, sync_status: 'deleted', updated_at: ts }));
+
       const att = (await db.attendance_records.toArray()).filter(r => r.student_id === studentId && r.sync_status !== 'deleted');
-      for (const a of att) await dbSoftDelete('attendance_records', a.id);
       const sc = (await db.assessment_scores.toArray()).filter(r => r.student_id === studentId && r.sync_status !== 'deleted');
-      for (const x of sc) await dbSoftDelete('assessment_scores', x.id);
       const nt = (await db.student_notes.toArray()).filter(r => r.student_id === studentId && r.sync_status !== 'deleted');
-      for (const n of nt) await dbSoftDelete('student_notes', n.id);
+
+      if (att.length) await db.attendance_records.bulkPut(mark(att));
+      if (sc.length) await db.assessment_scores.bulkPut(mark(sc));
+      if (nt.length) await db.student_notes.bulkPut(mark(nt));
+
+      const st = await db.students.get(studentId);
+      if (st) await db.students.put({ ...st, user_id: uid || st.user_id || null, sync_status: 'deleted', updated_at: ts });
+
+      await reloadAllFromDB();
+      scheduleAutoSync();
     }
 
-    async function dbDeleteAssessmentCascade(assessmentId) {
-      await dbSoftDelete('assessments', assessmentId);
-      const sc = (await db.assessment_scores.toArray()).filter(r => r.assessment_id === assessmentId && r.sync_status !== 'deleted');
-      for (const x of sc) await dbSoftDelete('assessment_scores', x.id);
+    async function dbDeleteClassCascade(classId) {
+      const ts = nowIso();
+      const uid = STATE.user ? STATE.user.id : null;
+      const mark = (rows) => rows.map(r => ({ ...r, user_id: uid || r.user_id || null, sync_status: 'deleted', updated_at: ts }));
+
+      const students = (await db.students.toArray()).filter(r => r.class_id === classId && r.sync_status !== 'deleted');
+      const studentIds = new Set(students.map(s => s.id));
+      const assessments = (await db.assessments.toArray()).filter(r => r.class_id === classId && r.sync_status !== 'deleted');
+      const assessmentIds = new Set(assessments.map(a => a.id));
+
+      const scores = (await db.assessment_scores.toArray()).filter(r => r.sync_status !== 'deleted' && (assessmentIds.has(r.assessment_id) || studentIds.has(r.student_id)));
+      const notes = (await db.student_notes.toArray()).filter(r => r.sync_status !== 'deleted' && studentIds.has(r.student_id));
+      const att = (await db.attendance_records.toArray()).filter(r => r.sync_status !== 'deleted' && (r.class_id === classId || studentIds.has(r.student_id)));
+      const journals = (await db.teaching_journals.toArray()).filter(r => r.sync_status !== 'deleted' && r.class_id === classId);
+      const schedules = (await db.schedules.toArray()).filter(r => r.sync_status !== 'deleted' && r.class_id === classId);
+      const links = (await db.class_subjects.toArray()).filter(r => r.sync_status !== 'deleted' && r.class_id === classId);
+
+      if (scores.length) await db.assessment_scores.bulkPut(mark(scores));
+      if (notes.length) await db.student_notes.bulkPut(mark(notes));
+      if (att.length) await db.attendance_records.bulkPut(mark(att));
+      if (journals.length) await db.teaching_journals.bulkPut(mark(journals));
+      if (assessments.length) await db.assessments.bulkPut(mark(assessments));
+      if (schedules.length) await db.schedules.bulkPut(mark(schedules));
+      if (students.length) await db.students.bulkPut(mark(students));
+      if (links.length) await db.class_subjects.bulkPut(mark(links));
+
+      const cls = await db.class_rooms.get(classId);
+      if (cls) await db.class_rooms.put({ ...cls, user_id: uid || cls.user_id || null, sync_status: 'deleted', updated_at: ts });
+
+      await reloadAllFromDB();
+      scheduleAutoSync();
     }
 
-    /* Sinkronkan otomatis periode global saat guru menyimpan data pada tanggal/tahun lain */
-    function autoSwitchPeriodByDate(dateKey, customAcademicYear = null) {
-      const targetYear = customAcademicYear || getAcademicYearFromDate(dateKey);
-      const targetSmt = customAcademicYear ? STATE.selectedSemester : getSemesterFromDate(dateKey);
-      if (targetYear !== STATE.selectedAcademicYear || targetSmt !== STATE.selectedSemester) {
-        STATE.selectedAcademicYear = targetYear;
-        STATE.selectedSemester = targetSmt;
-        savePeriodPreference();
-        updatePeriodLabels();
-        showToast(`Periode aktif berpindah ke ${targetYear} • ${semesterLabel(targetSmt)}`, 'info');
-      }
-    }
-
-    /* =====================================================================
-       6. RESET DATA LOKAL & SUPABASE (Tanpa data contoh awal)
-       ===================================================================== */
     async function wipeAllLocalData() {
-      for (const tbl of TABLE_NAMES) await db[tbl].clear();
-      localStorage.removeItem('jg_is_demo_data');
-      localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
-      STATE.presensiMode = 'matrix';
+      if (!db) return;
+      for (const tbl of TABLE_SYNC_ORDER) {
+        await db[tbl].clear();
+      }
       STATE.presensiBatchContext = null;
       STATE.presensiBatchDraft = {};
+      STATE.presensiMode = 'matrix';
+      STATE.presensiFilters.classId = '';
       STATE.presensiFilters.subjectId = '';
-      STATE.nilaiMode = 'matrix';
       STATE.nilaiBatchAssessmentId = null;
       STATE.nilaiBatchDraft = {};
+      STATE.nilaiMode = 'matrix';
+      STATE.nilaiFilters.classId = '';
       STATE.nilaiFilters.subjectId = '';
+      STATE.rekapFilters.classId = '';
       STATE.rekapFilters.subjectId = '';
-      STATE.agendaScheduleFilter = '';
+      STATE.siswaClassFilter = '';
       STATE.noteStudentFilter = '';
-      STATE.siswaSearch = '';
+      STATE.agendaScheduleFilter = '';
       await reloadAllFromDB();
     }
 
     /* =====================================================================
-       7. SUPABASE CLIENT, AUTH & SINKRONISASI OFFLINE-FIRST
+       8. KONFIGURASI SUPABASE & ENGINE SINKRONISASI (PUSH / PULL LWW)
        ===================================================================== */
     function getSupabaseConfig() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPA_CFG) || '{}');
-        return {
-          url: (saved.url || DEFAULT_SUPABASE_URL || '').trim(),
-          anonKey: (saved.anonKey || DEFAULT_SUPABASE_ANON_KEY || '').trim()
-        };
-      } catch {
-        return { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY };
-      }
+        const raw = localStorage.getItem(STORAGE_KEYS.SUPA_CFG);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.url && parsed?.anonKey) {
+            return { url: String(parsed.url).trim(), anonKey: String(parsed.anonKey).trim() };
+          }
+        }
+      } catch {}
+      return {
+        url: String(DEFAULT_SUPABASE_URL || '').trim(),
+        anonKey: String(DEFAULT_SUPABASE_ANON_KEY || '').trim()
+      };
     }
 
     function saveSupabaseConfig(url, anonKey) {
-      localStorage.setItem(STORAGE_KEYS.SUPA_CFG, JSON.stringify({ url: url.trim(), anonKey: anonKey.trim() }));
+      try {
+        localStorage.setItem(STORAGE_KEYS.SUPA_CFG, JSON.stringify({
+          url: String(url || '').trim(),
+          anonKey: String(anonKey || '').trim()
+        }));
+      } catch {}
     }
 
     async function initSupabase() {
       const cfg = getSupabaseConfig();
-      if (!cfg.url || !cfg.anonKey || !window.supabase) {
+      if (!cfg.url || !cfg.anonKey || !window.supabase || typeof window.supabase.createClient !== 'function') {
         STATE.supabase = null;
         STATE.user = null;
+        STATE.syncStatus = 'local';
         updateSyncBadge();
         return false;
       }
+
       try {
         STATE.supabase = window.supabase.createClient(cfg.url, cfg.anonKey, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
         });
+
         const { data } = await STATE.supabase.auth.getSession();
         STATE.user = data?.session?.user || null;
 
-        STATE.supabase.auth.onAuthStateChange((_event, session) => {
+        STATE.supabase.auth.onAuthStateChange((event, session) => {
+          const prevUid = STATE.user?.id || null;
           STATE.user = session?.user || null;
-          if (STATE.user) {
-            STATE.offlineOnly = false;
-            localStorage.setItem(STORAGE_KEYS.OFFLINE_MODE, 'false');
-          }
           updateSyncBadge();
+          if (event === 'SIGNED_IN' && STATE.user && STATE.user.id !== prevUid && navigator.onLine && !STATE.offlineOnly) {
+            syncNow(false);
+          }
         });
+
+        STATE.syncStatus = STATE.user ? (STATE.pendingCount > 0 ? 'pending' : 'synced') : 'local';
         updateSyncBadge();
         return true;
       } catch (err) {
-        console.warn('Inisialisasi Supabase gagal:', err);
+        console.error('Init Supabase gagal:', err);
         STATE.supabase = null;
         STATE.user = null;
+        STATE.syncStatus = 'local';
         updateSyncBadge();
         return false;
       }
     }
 
-    /* Mapping record lokal <-> Supabase (bersihkan FK nullable kosong menjadi null) */
-    function prepareForSupabase(table, row, userId) {
-      const clean = { ...row, user_id: userId };
-      clean.sync_status = row.sync_status === 'deleted' ? 'deleted' : 'synced';
-      clean.updated_at = row.updated_at || nowIso();
-
-      if (table === 'class_subjects') {
-        delete clean.id; // Postgres memakai PK gabungan (class_id, subject_id)
+    function scheduleAutoSync() {
+      if (STATE.syncTimer) clearTimeout(STATE.syncTimer);
+      if (!navigator.onLine || !STATE.supabase || !STATE.user || STATE.offlineOnly) {
+        updateSyncBadge();
+        return;
       }
-      if (table === 'teaching_journals' && !clean.schedule_id) clean.schedule_id = null;
-      if (table === 'student_notes' && !clean.subject_id) clean.subject_id = null;
-      if (table === 'assessments') {
-        clean.max_score = Number(clean.max_score || 100);
-        clean.weight = Number(clean.weight || 1);
-      }
-      if (table === 'assessment_scores') {
-        clean.score = clean.score === '' || clean.score === undefined ? null : Number(clean.score);
-      }
-      if (table === 'schedules') clean.day_of_week = Number(clean.day_of_week || 1);
-      if (table === 'teaching_journals') {
-        clean.meeting_number = Number(clean.meeting_number || 1);
-        clean.is_completed = Boolean(clean.is_completed);
-      }
-      return clean;
+      STATE.syncTimer = setTimeout(() => {
+        if (!STATE.syncInProgress && !STATE.wipeInProgress) {
+          syncNow(false);
+        }
+      }, 3000);
     }
 
-    function conflictTargetForTable(table) {
-      if (table === 'class_subjects') return 'class_id,subject_id';
-      if (table === 'attendance_records') return 'student_id,subject_id,date_key';
-      if (table === 'assessment_scores') return 'assessment_id,student_id';
-      return 'id';
+    function toSupabaseRow(table, row, uid) {
+      const updatedAt = row.updated_at || nowIso();
+      const status = row.sync_status === 'deleted' ? 'deleted' : 'synced';
+      switch (table) {
+        case 'class_rooms':
+          return {
+            id: row.id, user_id: uid, name: row.name, academic_year: row.academic_year || STATE.selectedAcademicYear,
+            homeroom_note: row.homeroom_note || '', created_at: row.created_at || updatedAt, updated_at: updatedAt, sync_status: status
+          };
+        case 'subjects':
+          return {
+            id: row.id, user_id: uid, name: row.name, code: row.code || '', teacher_name: row.teacher_name || '',
+            color_hex: row.color_hex || '#135D54', created_at: row.created_at || updatedAt, updated_at: updatedAt, sync_status: status
+          };
+        case 'class_subjects':
+          return {
+            class_id: row.class_id, subject_id: row.subject_id, user_id: uid, updated_at: updatedAt, sync_status: status
+          };
+        case 'students':
+          return {
+            id: row.id, user_id: uid, class_id: row.class_id, nis: row.nis || '', full_name: row.full_name,
+            gender: row.gender === 'P' ? 'P' : 'L', parent_phone: row.parent_phone || '', created_at: row.created_at || updatedAt,
+            updated_at: updatedAt, sync_status: status
+          };
+        case 'schedules':
+          return {
+            id: row.id, user_id: uid, class_id: row.class_id, subject_id: row.subject_id,
+            day_of_week: Number(row.day_of_week) || 1, start_time: row.start_time, end_time: row.end_time,
+            room_name: row.room_name || '', note: row.note || '', created_at: row.created_at || updatedAt,
+            updated_at: updatedAt, sync_status: status
+          };
+        case 'teaching_journals':
+          return {
+            id: row.id, user_id: uid, class_id: row.class_id, subject_id: row.subject_id, schedule_id: row.schedule_id || null,
+            date_key: row.date_key, meeting_number: Number(row.meeting_number) || 1, topic: row.topic || '',
+            learning_objectives: row.learning_objectives || '', activities: row.activities || '', reflection: row.reflection || '',
+            follow_up: row.follow_up || '', is_completed: Boolean(row.is_completed), created_at: row.created_at || updatedAt,
+            updated_at: updatedAt, sync_status: status
+          };
+        case 'attendance_records':
+          return {
+            id: row.id, user_id: uid, student_id: row.student_id, class_id: row.class_id, subject_id: row.subject_id,
+            date_key: row.date_key, status: row.status, note: row.note || '', updated_at: updatedAt, sync_status: status
+          };
+        case 'assessments':
+          return {
+            id: row.id, user_id: uid, class_id: row.class_id, subject_id: row.subject_id, title: row.title || '',
+            type: row.type || 'Tugas', date_key: row.date_key, max_score: Number(row.max_score) || 100,
+            weight: Number(row.weight) || 1, description: row.description || '', created_at: row.created_at || updatedAt,
+            updated_at: updatedAt, sync_status: status
+          };
+        case 'assessment_scores':
+          return {
+            id: row.id, user_id: uid, assessment_id: row.assessment_id, student_id: row.student_id,
+            score: parseNumberSafe(row.score), feedback: row.feedback || '', updated_at: updatedAt, sync_status: status
+          };
+        case 'student_notes':
+          return {
+            id: row.id, user_id: uid, student_id: row.student_id, subject_id: row.subject_id || null,
+            date_key: row.date_key, category: row.category || 'Akademik', sentiment: row.sentiment || 'Netral',
+            title: row.title || '', content: row.content || '', follow_up_action: row.follow_up_action || '',
+            created_at: row.created_at || updatedAt, updated_at: updatedAt, sync_status: status
+          };
+        default:
+          return row;
+      }
     }
 
-    async function syncNow(isManual = false) {
-      if (STATE.syncInProgress) return;
+    async function pushTableBatch(table, localRows, uid) {
+      if (!localRows.length) return;
+      const conflictCol = table === 'class_subjects' ? 'class_id,subject_id' : 'id';
+      const CHUNK = 100;
+
+      for (let i = 0; i < localRows.length; i += CHUNK) {
+        const chunk = localRows.slice(i, i + CHUNK);
+        const payload = chunk.map(r => toSupabaseRow(table, r, uid));
+        const { error } = await STATE.supabase.from(table).upsert(payload, { onConflict: conflictCol });
+
+        if (error) {
+          // Tangani bentrok UNIQUE constraint pada presensi/nilai lintas perangkat
+          if (error.code === '23505' && (table === 'attendance_records' || table === 'assessment_scores')) {
+            for (const item of payload) {
+              const q = table === 'attendance_records'
+                ? STATE.supabase.from(table).select('id').eq('user_id', uid).eq('student_id', item.student_id).eq('subject_id', item.subject_id).eq('date_key', item.date_key).maybeSingle()
+                : STATE.supabase.from(table).select('id').eq('user_id', uid).eq('assessment_id', item.assessment_id).eq('student_id', item.student_id).maybeSingle();
+              const { data: ex } = await q;
+              if (ex?.id) {
+                const upd = { ...item, id: ex.id };
+                const { error: e2 } = await STATE.supabase.from(table).update(upd).eq('id', ex.id);
+                if (e2) throw new Error(`[Push ${table}] ${e2.message}`);
+              } else {
+                const { error: e3 } = await STATE.supabase.from(table).upsert([item], { onConflict: conflictCol });
+                if (e3) throw new Error(`[Push ${table}] ${e3.message}`);
+              }
+            }
+          } else {
+            throw new Error(`[Push ${table}] ${error.message}`);
+          }
+        }
+
+        // Bersihkan baris tombstone lokal setelah berhasil terkirim ke Supabase
+        for (const r of chunk) {
+          if (r.sync_status === 'deleted') {
+            await db[table].delete(r.id);
+          } else {
+            await db[table].put({ ...r, user_id: uid, sync_status: 'synced' });
+          }
+        }
+      }
+    }
+
+    async function syncNow(manual = false) {
+      if (STATE.syncInProgress || STATE.wipeInProgress) return;
+      if (!STATE.supabase || !STATE.user) {
+        if (manual) {
+          showToast('Hubungkan akun Supabase terlebih dahulu untuk sinkronisasi online.', 'info');
+          openSettingsModal('sync');
+        }
+        return;
+      }
       if (!navigator.onLine) {
         STATE.syncStatus = 'offline';
         updateSyncBadge();
-        if (isManual) showToast('Sedang offline. Data tersimpan aman di perangkat lokal.', 'warning');
-        return;
-      }
-      if (!STATE.supabase || !STATE.user) {
-        STATE.syncStatus = STATE.offlineOnly ? 'local' : 'local';
-        updateSyncBadge();
-        if (isManual) {
-          showToast('Hubungkan akun Supabase terlebih dahulu untuk sinkronisasi cloud.', 'info');
-          openSettingsModal('sync');
-        }
+        if (manual) showToast('Sedang offline. Perubahan tetap aman tersimpan secara lokal.', 'warning');
         return;
       }
 
       STATE.syncInProgress = true;
       STATE.syncStatus = 'syncing';
-      STATE.lastSyncError = '';
       updateSyncBadge();
 
       try {
         const uid = STATE.user.id;
-        let pushedCount = 0;
-        let pulledCount = 0;
 
-        // 1. PUSH perubahan lokal ('pending' & 'deleted') sesuai urutan Foreign Key
-        for (const tbl of TABLE_NAMES) {
-          const allLocal = await db[tbl].toArray();
-          const dirty = allLocal.filter(r => r.sync_status === 'pending' || r.sync_status === 'deleted');
-          if (!dirty.length) continue;
-
-          const payload = dirty.map(r => prepareForSupabase(tbl, r, uid));
-          const { error } = await STATE.supabase
-            .from(tbl)
-            .upsert(payload, { onConflict: conflictTargetForTable(tbl) });
-
-          if (error) throw new Error(`[Push ${tbl}] ${error.message}`);
-
-          // Tandai record non-deleted sebagai 'synced'; record deleted tetap 'deleted' tetapi sudah terkirim
-          const updatedLocal = dirty.map(r => ({
-            ...r,
-            user_id: uid,
-            sync_status: r.sync_status === 'deleted' ? 'synced_deleted' : 'synced'
-          }));
-          // Agar mudah & kompatibel, gunakan 'synced' untuk aktif dan hapus dari DB lokal setelah soft-delete ter-push
-          for (const r of dirty) {
-            if (r.sync_status === 'deleted') {
-              if (db[tbl].delete) await db[tbl].delete(r.id);
-              else {
-                const rest = (await db[tbl].toArray()).filter(x => x.id !== r.id);
-                localStorage.setItem('jg_fb_' + tbl, JSON.stringify(rest));
-              }
-            } else {
-              await db[tbl].put({ ...r, user_id: uid, sync_status: 'synced' });
-            }
-          }
-          pushedCount += dirty.length;
+        // 1. PUSH: Kirim tombstone (deleted) lebih dulu agar tidak bentrok unique constraint, lalu baris pending
+        for (const tbl of TABLE_SYNC_ORDER) {
+          const rows = await db[tbl].toArray();
+          const deletedRows = rows.filter(r => r.sync_status === 'deleted');
+          const pendingRows = rows.filter(r => r.sync_status === 'pending');
+          if (deletedRows.length) await pushTableBatch(tbl, deletedRows, uid);
+          if (pendingRows.length) await pushTableBatch(tbl, pendingRows, uid);
         }
 
-        // 2. PULL data terbaru dari server sesuai urutan Foreign Key
-        for (const tbl of TABLE_NAMES) {
+        // 2. PULL: Tarik seluruh data milik user dari Supabase dengan aturan Last-Write-Wins (updated_at)
+        for (const tbl of TABLE_SYNC_ORDER) {
           const { data: remoteRows, error } = await STATE.supabase
             .from(tbl)
             .select('*')
             .eq('user_id', uid);
-
           if (error) throw new Error(`[Pull ${tbl}] ${error.message}`);
-          if (!remoteRows || !remoteRows.length) continue;
 
           const localAll = await db[tbl].toArray();
           const localMap = new Map(localAll.map(r => [r.id, r]));
           const toPut = [];
+          const toDelete = [];
 
-          for (const rem of remoteRows) {
+          for (const rem of (remoteRows || [])) {
             const localId = tbl === 'class_subjects' ? getClassSubjectKey(rem.class_id, rem.subject_id) : rem.id;
             const local = localMap.get(localId);
-            const remTs = Date.parse(rem.updated_at || 0) || 0;
-            const locTs = local ? (Date.parse(local.updated_at || 0) || 0) : -1;
+            const remMs = parseDateMs(rem.updated_at);
+            const locMs = local ? parseDateMs(local.updated_at) : -1;
 
-            // Aturan Last-Write-Wins: timpa jika belum ada lokal, atau server lebih baru
-            if (!local || (local.sync_status !== 'pending' && remTs >= locTs) || remTs > locTs) {
-              if (rem.sync_status === 'deleted') {
-                if (local) {
-                  toPut.push({ ...rem, id: localId, sync_status: 'deleted' });
-                  pulledCount++;
-                }
-              } else {
-                toPut.push({ ...rem, id: localId, sync_status: 'synced' });
-                pulledCount++;
-              }
+            if (local && (local.sync_status === 'pending' || local.sync_status === 'deleted') && locMs > remMs) {
+              continue;
+            }
+            if (rem.sync_status === 'deleted') {
+              if (local) toDelete.push(localId);
+              continue;
+            }
+            if (!local || remMs >= locMs || local.sync_status !== 'synced') {
+              toPut.push({
+                ...rem,
+                id: localId,
+                sync_status: 'synced'
+              });
             }
           }
+
+          if (toDelete.length) await db[tbl].bulkDelete(toDelete);
           if (toPut.length) await db[tbl].bulkPut(toPut);
         }
 
         localStorage.setItem(STORAGE_KEYS.LAST_SYNC, nowIso());
+        STATE.lastSyncError = '';
         await reloadAllFromDB();
-        STATE.syncStatus = 'synced';
+        STATE.syncStatus = STATE.pendingCount > 0 ? 'pending' : 'synced';
         renderActiveTab();
-        if (isManual) showToast(`Sinkronisasi berhasil! (${pushedCount} kirim, ${pulledCount} terima)`, 'success');
+        if (manual) showToast('Sinkronisasi berhasil!', 'success');
       } catch (err) {
-        console.error('Sync gagal:', err);
-        STATE.syncStatus = 'error';
+        console.error('Sync error:', err);
         STATE.lastSyncError = err.message || String(err);
-        if (isManual) showToast(`Sinkronisasi gagal: ${STATE.lastSyncError}`, 'error');
+        STATE.syncStatus = 'error';
+        if (manual) showToast('Sinkronisasi gagal: ' + STATE.lastSyncError, 'error');
       } finally {
         STATE.syncInProgress = false;
         updateSyncBadge();
       }
     }
 
-    const scheduleAutoSync = debounce(() => {
-      if (navigator.onLine && STATE.supabase && STATE.user && !STATE.offlineOnly) {
-        syncNow(false);
-      }
-    }, 3000);
-
     function updateSyncBadge() {
       const btn = document.getElementById('sync-status-btn');
       const dot = document.getElementById('sync-status-dot');
-      const text = document.getElementById('sync-status-text');
-      const syncIcon = document.getElementById('header-sync-icon');
-      if (!btn || !dot || !text) return;
+      const txt = document.getElementById('sync-status-text');
+      const ic = document.getElementById('header-sync-icon');
+      if (!btn || !dot || !txt) return;
 
-      let status = STATE.syncStatus;
-      if (!navigator.onLine) status = 'offline';
-      else if (STATE.syncInProgress) status = 'syncing';
-      else if (!STATE.supabase || !STATE.user) status = 'local';
-      else if (STATE.pendingCount > 0 && status !== 'error') status = 'pending';
+      let label = 'Lokal';
+      let dotCls = 'bg-nb-subtext';
+      let btnCls = 'border-nb-border bg-nb-muted/70 text-nb-subtext hover:bg-nb-muted';
+      let spinning = false;
 
-      const map = {
-        offline: { label: 'Offline', dot: 'bg-[#D9822B]', cls: 'border-[#D9822B]/40 bg-[#D9822B]/10 text-[#D9822B]' },
-        local:   { label: 'Lokal', dot: 'bg-nb-subtext', cls: 'border-nb-border bg-nb-muted text-nb-subtext' },
-        syncing: { label: 'Menyinkronkan...', dot: 'bg-nb-tertiary animate-pulse', cls: 'border-nb-tertiary/40 bg-nb-tertiary/10 text-nb-tertiary' },
-        pending: { label: `${STATE.pendingCount} Tertunda`, dot: 'bg-[#D96B27]', cls: 'border-[#D96B27]/40 bg-[#D96B27]/10 text-[#D96B27]' },
-        synced:  { label: 'Tersinkron', dot: 'bg-[#1B8A5A]', cls: 'border-[#1B8A5A]/40 bg-[#1B8A5A]/10 text-[#1B8A5A]' },
-        error:   { label: 'Gagal Sync', dot: 'bg-[#C93B3B]', cls: 'border-[#C93B3B]/40 bg-[#C93B3B]/10 text-[#C93B3B]' }
-      };
-      const cfg = map[status] || map.local;
-      btn.className = `px-2.5 py-1.5 rounded-full text-[11px] font-semibold border transition flex items-center gap-1.5 ${cfg.cls}`;
-      dot.className = `w-2 h-2 rounded-full shrink-0 ${cfg.dot}`;
-      text.textContent = cfg.label;
-      if (syncIcon) {
-        syncIcon.innerHTML = icon('sync', `w-4 h-4 ${status === 'syncing' ? 'spin' : ''}`);
+      if (STATE.wipeInProgress) {
+        label = 'Menghapus...';
+        dotCls = 'bg-[#C93B3B] animate-pulse';
+        btnCls = 'border-[#C93B3B]/40 bg-[#C93B3B]/10 text-[#C93B3B]';
+        spinning = true;
+      } else if (STATE.syncInProgress) {
+        label = 'Sinkron...';
+        dotCls = 'bg-nb-tertiary animate-pulse';
+        btnCls = 'border-nb-tertiary/40 bg-nb-tertiary/10 text-nb-tertiary';
+        spinning = true;
+      } else if (!navigator.onLine) {
+        label = 'Offline';
+        dotCls = 'bg-[#D9822B]';
+        btnCls = 'border-[#D9822B]/40 bg-[#D9822B]/10 text-[#D9822B]';
+      } else if (STATE.syncStatus === 'error') {
+        label = 'Gagal Sync';
+        dotCls = 'bg-[#C93B3B]';
+        btnCls = 'border-[#C93B3B]/40 bg-[#C93B3B]/10 text-[#C93B3B]';
+      } else if (STATE.user && !STATE.offlineOnly && STATE.pendingCount > 0) {
+        label = `${STATE.pendingCount} Tertunda`;
+        dotCls = 'bg-[#D9822B]';
+        btnCls = 'border-[#D9822B]/40 bg-[#D9822B]/10 text-[#D9822B]';
+      } else if (STATE.user && !STATE.offlineOnly) {
+        label = 'Tersinkron';
+        dotCls = 'bg-[#1B8A5A]';
+        btnCls = 'border-[#1B8A5A]/40 bg-[#1B8A5A]/10 text-[#1B8A5A]';
       }
+
+      btn.className = `px-2.5 py-1.5 rounded-full text-[11px] font-semibold border transition flex items-center gap-1.5 ${btnCls}`;
+      dot.className = `w-2 h-2 rounded-full ${dotCls}`;
+      txt.textContent = label;
+      if (ic) ic.innerHTML = icon('sync', spinning ? 'w-4 h-4 spin' : 'w-4 h-4');
     }
 
     /* =====================================================================
-       8. HELPER RELASI & RUMUS NILAI AKHIR (WAJIB: 80% / 10% / 10% PROPORSIONAL)
+       9. UI SHELL: NAVIGASI, BANNER, TOAST & MODAL
        ===================================================================== */
-    function getClassById(id) { return STATE.data.class_rooms.find(c => c.id === id) || null; }
-    function getSubjectById(id) { return STATE.data.subjects.find(s => s.id === id) || null; }
-    function getStudentById(id) { return STATE.data.students.find(s => s.id === id) || null; }
-
-    function getClassesInYear(ay = STATE.selectedAcademicYear) {
-      return STATE.data.class_rooms
-        .filter(c => !ay || c.academic_year === ay)
-        .sort((a, b) => a.name.localeCompare(b.name, 'id'));
-    }
-
-    function getSubjectsForClass(classId) {
-      const linkedIds = new Set(
-        STATE.data.class_subjects.filter(cs => cs.class_id === classId).map(cs => cs.subject_id)
-      );
-      const linked = STATE.data.subjects.filter(s => linkedIds.has(s.id));
-      return linked.length ? linked.sort((a, b) => a.name.localeCompare(b.name, 'id')) : [...STATE.data.subjects].sort((a, b) => a.name.localeCompare(b.name, 'id'));
-    }
-
-    function getStudentsByClass(classId) {
-      return STATE.data.students
-        .filter(s => s.class_id === classId)
-        .sort((a, b) => a.full_name.localeCompare(b.full_name, 'id'));
-    }
-
-    function getSchedulesInPeriod(ay = STATE.selectedAcademicYear) {
-      const validClassIds = new Set(getClassesInYear(ay).map(c => c.id));
-      return STATE.data.schedules
-        .filter(s => validClassIds.has(s.class_id))
-        .sort((a, b) => a.day_of_week - b.day_of_week || a.start_time.localeCompare(b.start_time));
-    }
-
-    function getNextMeetingNumber(classId, subjectId, dateKey = todayKey()) {
-      const ay = getAcademicYearFromDate(dateKey);
-      const smt = getSemesterFromDate(dateKey);
-      const nums = STATE.data.teaching_journals
-        .filter(j => j.class_id === classId && j.subject_id === subjectId && matchesPeriod(j.date_key, ay, smt))
-        .map(j => Number(j.meeting_number) || 0);
-      return (nums.length ? Math.max(...nums) : 0) + 1;
-    }
-
-    /* Normalisasi nilai ke skala 100 */
-    function normalizeScore(score, maxScore) {
-      const n = parseNumberSafe(score);
-      if (n === null) return null;
-      const max = Number(maxScore) > 0 ? Number(maxScore) : 100;
-      return (n / max) * 100;
-    }
-
-    /* Rumus Nilai Akhir WAJIB:
-       - Harian (Tugas, Kuis, Ulangan Harian, Praktik) = 80%
-       - PTS = 10%
-       - PAS = 10%
-       - Normalisasi ke skala 100 jika max_score != 100
-       - Jika salah satu komponen belum ada nilainya: weightedSum / activeWeight
-    */
-    function calculateStudentGradeSummary(studentId, assessments) {
-      const harian = [], pts = [], pas = [];
-      const perAssessment = {};
-
-      for (const a of assessments) {
-        const scObj = STATE.data.assessment_scores.find(x => x.assessment_id === a.id && x.student_id === studentId);
-        if (!scObj || scObj.score === null || scObj.score === '' || scObj.score === undefined) {
-          perAssessment[a.id] = null;
-          continue;
-        }
-        const norm = normalizeScore(scObj.score, a.max_score);
-        if (norm === null) {
-          perAssessment[a.id] = null;
-          continue;
-        }
-        const weight = Number(a.weight) > 0 ? Number(a.weight) : 1;
-        perAssessment[a.id] = { raw: Number(scObj.score), norm, feedback: scObj.feedback || '', record: scObj };
-
-        if (HARIAN_TYPES.includes(a.type)) harian.push({ norm, weight });
-        else if (a.type === 'PTS') pts.push({ norm, weight });
-        else if (a.type === 'PAS') pas.push({ norm, weight });
+    function renderNavigation() {
+      const side = document.getElementById('sidebar-nav');
+      if (side) {
+        side.innerHTML = TABS.map(t => {
+          const active = STATE.activeTab === t.id;
+          return `
+            <button type="button" onclick="switchTab('${t.id}')" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-3 ${
+              active
+                ? 'bg-nb-primary text-nb-primary-fg shadow-sm'
+                : 'text-nb-subtext hover:bg-nb-muted hover:text-nb-text'
+            }">
+              ${icon(t.icon, 'w-4 h-4')}
+              <span class="truncate">${t.label}</span>
+            </button>
+          `;
+        }).join('');
       }
 
-      const wAvg = (arr) => {
-        if (!arr.length) return null;
-        const sumW = arr.reduce((acc, it) => acc + it.weight, 0);
-        return sumW > 0 ? arr.reduce((acc, it) => acc + it.norm * it.weight, 0) / sumW : null;
-      };
+      const bottom = document.getElementById('bottom-nav');
+      if (bottom) {
+        bottom.innerHTML = TABS.map(t => {
+          const active = STATE.activeTab === t.id;
+          return `
+            <button type="button" onclick="switchTab('${t.id}')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl transition ${
+              active ? 'text-nb-primary bg-nb-primary/10 font-bold' : 'text-nb-subtext font-medium hover:text-nb-text'
+            }">
+              ${icon(t.icon, 'w-5 h-5')}
+              <span class="text-[10px] leading-tight truncate max-w-full">${t.short}</span>
+            </button>
+          `;
+        }).join('');
+      }
 
-      const harianAvg = wAvg(harian);
-      const ptsAvg = wAvg(pts);
-      const pasAvg = wAvg(pas);
+      const sPeriodIc = document.getElementById('sidebar-period-icon');
+      const sExportIc = document.getElementById('sidebar-export-icon');
+      const sSettingsIc = document.getElementById('sidebar-settings-icon');
+      const hChevronIc = document.getElementById('header-chevron-icon');
+      const hSyncIc = document.getElementById('header-sync-icon');
+      const hSetBtn = document.getElementById('btn-header-settings');
+      const themeBtn = document.getElementById('btn-theme-toggle');
 
-      let weightedSum = 0;
-      let activeWeight = 0;
-      if (harianAvg !== null) { weightedSum += harianAvg * 0.8; activeWeight += 0.8; }
-      if (ptsAvg !== null)    { weightedSum += ptsAvg * 0.1;    activeWeight += 0.1; }
-      if (pasAvg !== null)    { weightedSum += pasAvg * 0.1;    activeWeight += 0.1; }
-
-      const finalScore = activeWeight > 0 ? (weightedSum / activeWeight) : null;
-      return { perAssessment, harianAvg, ptsAvg, pasAvg, finalScore, activeWeight };
+      if (sPeriodIc) sPeriodIc.innerHTML = icon('chevronDown', 'w-4 h-4');
+      if (sExportIc) sExportIc.innerHTML = icon('download', 'w-3.5 h-3.5');
+      if (sSettingsIc) sSettingsIc.innerHTML = icon('settings', 'w-3.5 h-3.5');
+      if (hChevronIc) hChevronIc.innerHTML = icon('chevronDown', 'w-3.5 h-3.5');
+      if (hSyncIc && !STATE.syncInProgress && !STATE.wipeInProgress) hSyncIc.innerHTML = icon('sync', 'w-4 h-4');
+      if (hSetBtn) hSetBtn.innerHTML = icon('settings', 'w-4 h-4');
+      if (themeBtn) themeBtn.innerHTML = icon(STATE.theme === 'dark' ? 'sun' : 'moon', 'w-4 h-4');
     }
 
-    function gradePredicate(score) {
-      if (score === null || score === undefined) return { label: '-', cls: 'text-nb-subtext bg-nb-muted' };
-      if (score >= 90) return { label: 'Sangat Baik', cls: 'text-[#1B8A5A] bg-[#1B8A5A]/15' };
-      if (score >= 80) return { label: 'Baik', cls: 'text-[#2E6FD9] bg-[#2E6FD9]/15' };
-      if (score >= 70) return { label: 'Cukup', cls: 'text-[#D9822B] bg-[#D9822B]/15' };
-      return { label: 'Perlu Bimbingan', cls: 'text-[#C93B3B] bg-[#C93B3B]/15' };
+    function renderGlobalBanner() {
+      const box = document.getElementById('global-banner');
+      if (!box) return;
+      if (!navigator.onLine) {
+        box.classList.remove('hidden');
+        box.innerHTML = `
+          <div class="max-w-7xl mx-auto rounded-2xl bg-[#D9822B]/15 border border-[#D9822B]/30 px-4 py-2.5 flex items-center gap-2.5 text-xs text-[#D9822B] font-medium">
+            ${icon('wifiOff', 'w-4 h-4')}
+            <span>Mode Offline aktif. Semua perubahan disimpan aman di perangkat ini dan akan disinkronkan otomatis saat kembali online.</span>
+          </div>
+        `;
+        return;
+      }
+      box.classList.add('hidden');
+      box.innerHTML = '';
     }
 
-    function ensureValidFilterSelections() {
-      const ay = STATE.selectedAcademicYear || getAcademicYearFromDate(todayKey());
-      STATE.selectedAcademicYear = ay;
-      const classes = getClassesInYear(ay);
-      const firstClassId = classes[0]?.id || '';
-
-      if (!STATE.presensiFilters.academicYear) STATE.presensiFilters.academicYear = ay;
-      if (!STATE.nilaiFilters.academicYear) STATE.nilaiFilters.academicYear = ay;
-
-      const pClasses = getClassesInYear(STATE.presensiFilters.academicYear);
-      if (!pClasses.some(c => c.id === STATE.presensiFilters.classId)) STATE.presensiFilters.classId = pClasses[0]?.id || '';
-
-      const nClasses = getClassesInYear(STATE.nilaiFilters.academicYear);
-      if (!nClasses.some(c => c.id === STATE.nilaiFilters.classId)) STATE.nilaiFilters.classId = nClasses[0]?.id || '';
-
-      if (!classes.some(c => c.id === STATE.rekapFilters.classId)) STATE.rekapFilters.classId = firstClassId;
-      if (!classes.some(c => c.id === STATE.siswaClassFilter)) STATE.siswaClassFilter = firstClassId;
-    }
-
-    /* =====================================================================
-       9. KOMPONEN UI GLOBAL: TOAST, MODAL, KONFIRMASI, TEMA, NAVIGASI
-       ===================================================================== */
-    function showToast(message, type = 'success') {
+    function showToast(message, type = 'info') {
       const root = document.getElementById('toast-root');
       if (!root) return;
-      const colors = {
-        success: 'bg-[#1B8A5A] text-white',
-        error: 'bg-[#C93B3B] text-white',
-        warning: 'bg-[#D9822B] text-white',
-        info: 'bg-nb-tertiary text-white'
+      const styles = {
+        success: 'bg-[#1B8A5A] text-white border-[#1B8A5A]',
+        error: 'bg-[#C93B3B] text-white border-[#C93B3B]',
+        warning: 'bg-[#D9822B] text-white border-[#D9822B]',
+        info: 'bg-nb-surface text-nb-text border-nb-border'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto rounded-2xl px-4 py-3 text-xs font-semibold shadow-float flex items-start gap-2 anim-in ${colors[type] || colors.info}`;
-      el.innerHTML = `<span class="flex-1 leading-relaxed">${esc(message)}</span><button class="opacity-80 hover:opacity-100" onclick="this.parentElement.remove()">${icon('x', 'w-3.5 h-3.5')}</button>`;
+      el.className = `pointer-events-auto rounded-2xl border shadow-float px-4 py-3 text-xs font-semibold flex items-start gap-2.5 anim-in ${styles[type] || styles.info}`;
+      el.innerHTML = `
+        <span class="flex-1 leading-relaxed">${esc(message)}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100 shrink-0">${icon('x', 'w-3.5 h-3.5')}</button>
+      `;
       root.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 3600);
+      setTimeout(() => {
+        if (el.parentElement) el.remove();
+      }, 3600);
     }
 
-    function openModal(innerHtml, maxWidthClass = 'max-w-lg') {
+    function openModal(contentHtml, maxWidthClass = 'max-w-lg') {
       const root = document.getElementById('modal-root');
+      if (!root) return;
       root.innerHTML = `
-        <div class="fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal()">
-          <div class="bg-nb-surface text-nb-text border border-nb-border w-full ${maxWidthClass} max-h-[92vh] sm:max-h-[88vh] rounded-t-3xl sm:rounded-2xl shadow-float flex flex-col overflow-hidden anim-in">
-            ${innerHtml}
+        <div class="fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 anim-in" onclick="if (event.target === this) closeModal()">
+          <div class="bg-nb-surface border border-nb-border text-nb-text w-full ${maxWidthClass} rounded-t-3xl sm:rounded-3xl shadow-float overflow-hidden max-h-[92vh] flex flex-col">
+            ${contentHtml}
           </div>
         </div>
       `;
@@ -1201,149 +1425,333 @@
       root.classList.add('hidden');
       root.innerHTML = '';
       document.body.style.overflow = '';
+      NAV.exitModalOpen = false;
     }
 
-    function showConfirmModal({ title, message, confirmText = 'Hapus', confirmColor = 'bg-[#C93B3B] hover:bg-[#b03232] text-white', onConfirm }) {
-      window._pendingConfirmFn = onConfirm;
+    function showConfirmModal({ title = 'Konfirmasi', message = '', confirmText = 'Hapus', cancelText = 'Batal', onConfirm }) {
+      window._pendingConfirmAction = onConfirm || null;
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="text-base font-bold text-nb-text">${esc(title)}</h3>
+            <button type="button" onclick="window._pendingConfirmAction=null; closeModal();" class="p-1.5 rounded-lg hover:bg-nb-muted">${icon('x', 'w-4 h-4')}</button>
+          </div>
+          <p class="text-sm text-nb-subtext leading-relaxed">${esc(message)}</p>
+          <div class="flex gap-2 justify-end pt-1">
+            <button type="button" onclick="window._pendingConfirmAction=null; closeModal();" class="px-4 py-2.5 rounded-xl border border-nb-border text-xs font-semibold hover:bg-nb-muted transition">${esc(cancelText)}</button>
+            <button type="button" onclick="executePendingConfirmAction()" class="px-4 py-2.5 rounded-xl bg-[#C93B3B] hover:bg-[#b03232] text-white text-xs font-semibold transition">${esc(confirmText)}</button>
+          </div>
+        </div>
+      `, 'max-w-sm');
+    }
+
+    async function executePendingConfirmAction() {
+      const fn = window._pendingConfirmAction;
+      window._pendingConfirmAction = null;
+      closeModal();
+      if (typeof fn === 'function') {
+        try {
+          await fn();
+        } catch (err) {
+          showToast('Aksi gagal: ' + (err?.message || err), 'error');
+        }
+      }
+    }
+
+    /* =====================================================================
+       9B. MANAJEMEN RIWAYAT NAVIGASI, PERSISTENSI REFRESH & TOMBOL KEMBALI
+       (Menggunakan History API state + sessionStorage tanpa mengubah URL/hash
+       agar aman untuk GitHub Pages & redirect Magic Link Supabase)
+       ===================================================================== */
+    const NAV = {
+      currentDepth: 1,
+      exitModalOpen: false,
+      allowingExit: false,
+      initialized: false
+    };
+
+    function isModalOpen() {
+      const root = document.getElementById('modal-root');
+      return Boolean(root && !root.classList.contains('hidden'));
+    }
+
+    function getCurrentRouteSnapshot() {
+      return {
+        tab: STATE.activeTab,
+        rekapSubTab: STATE.rekapSubTab,
+        siswaSubTab: STATE.siswaSubTab,
+        presensiMode: STATE.presensiMode,
+        nilaiMode: STATE.nilaiMode
+      };
+    }
+
+    function sanitizeRouteSnapshot(route, resetBatch = false) {
+      const validTabs = TABS.map(t => t.id);
+      const validRekap = ['presensi', 'nilai', 'catatan'];
+      const validSiswa = ['catatan', 'siswa', 'master'];
+      return {
+        tab: validTabs.includes(route?.tab) ? route.tab : 'jadwal',
+        rekapSubTab: validRekap.includes(route?.rekapSubTab) ? route.rekapSubTab : 'presensi',
+        siswaSubTab: validSiswa.includes(route?.siswaSubTab) ? route.siswaSubTab : 'catatan',
+        presensiMode: (!resetBatch && route?.presensiMode === 'batch' && STATE.presensiBatchContext) ? 'batch' : 'matrix',
+        nilaiMode: (!resetBatch && route?.nilaiMode === 'batch' && STATE.nilaiBatchAssessmentId) ? 'batch' : 'matrix'
+      };
+    }
+
+    function routesEqual(a, b) {
+      if (!a || !b) return false;
+      if (a.tab !== b.tab) return false;
+      if (a.tab === 'rekap' && a.rekapSubTab !== b.rekapSubTab) return false;
+      if (a.tab === 'siswa' && a.siswaSubTab !== b.siswaSubTab) return false;
+      if (a.tab === 'presensi' && (a.presensiMode || 'matrix') !== (b.presensiMode || 'matrix')) return false;
+      if (a.tab === 'nilai' && (a.nilaiMode || 'matrix') !== (b.nilaiMode || 'matrix')) return false;
+      return true;
+    }
+
+    function saveCurrentRouteSnapshot(route = getCurrentRouteSnapshot()) {
+      try {
+        sessionStorage.setItem(SESSION_NAV_KEY, JSON.stringify({
+          tab: route.tab,
+          rekapSubTab: route.rekapSubTab,
+          siswaSubTab: route.siswaSubTab
+        }));
+      } catch {}
+    }
+
+    function loadSavedRouteSnapshot() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_NAV_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function applyRouteSnapshot(route) {
+      STATE.activeTab = route.tab;
+      STATE.rekapSubTab = route.rekapSubTab;
+      STATE.siswaSubTab = route.siswaSubTab;
+      STATE.presensiMode = route.presensiMode;
+      STATE.nilaiMode = route.nilaiMode;
+      updateHeaderTitle();
+    }
+
+    function updateHeaderTitle() {
+      const ht = document.getElementById('header-title');
+      if (ht) ht.textContent = TAB_TITLES[STATE.activeTab] || 'Jurnal Guru';
+    }
+
+    function pushHistoryRoute(route) {
+      saveCurrentRouteSnapshot(route);
+      if (!NAV.initialized) return;
+      try {
+        const curState = window.history.state;
+        if (curState && curState.__jg && curState.type === 'route' && routesEqual(curState.route, route)) {
+          return;
+        }
+        NAV.currentDepth = Math.max(1, NAV.currentDepth) + 1;
+        window.history.pushState({ __jg: true, type: 'route', depth: NAV.currentDepth, route }, '');
+      } catch {}
+    }
+
+    function replaceCurrentHistoryRoute() {
+      const route = getCurrentRouteSnapshot();
+      saveCurrentRouteSnapshot(route);
+      if (!NAV.initialized) return;
+      try {
+        window.history.replaceState({ __jg: true, type: 'route', depth: Math.max(1, NAV.currentDepth), route }, '');
+      } catch {}
+    }
+
+    function ensureHistoryGuard() {
+      try {
+        const cur = getCurrentRouteSnapshot();
+        if (window.history.state && window.history.state.__jg && window.history.state.type === 'route') {
+          NAV.currentDepth = Math.max(1, Number(window.history.state.depth) || 1);
+          window.history.replaceState({ __jg: true, type: 'route', depth: NAV.currentDepth, route: cur }, '');
+          return;
+        }
+        NAV.currentDepth = 1;
+        window.history.replaceState({ __jg: true, type: 'exit_guard', depth: 0 }, '');
+        window.history.pushState({ __jg: true, type: 'route', depth: 1, route: cur }, '');
+        saveCurrentRouteSnapshot(cur);
+      } catch {}
+    }
+
+    function initNavigationHistory() {
+      const homeRoute = { tab: 'jadwal', rekapSubTab: 'presensi', siswaSubTab: 'catatan', presensiMode: 'matrix', nilaiMode: 'matrix' };
+      let st = null;
+      try { st = window.history.state; } catch {}
+
+      // Jika halaman di-refresh pada salah satu menu, pertahankan menu & kedalaman riwayat
+      if (st && st.__jg && st.type === 'route' && st.route) {
+        const restored = sanitizeRouteSnapshot(st.route, true);
+        applyRouteSnapshot(restored);
+        NAV.currentDepth = Math.max(1, Number(st.depth) || 1);
+        saveCurrentRouteSnapshot(restored);
+        try {
+          window.history.replaceState({ __jg: true, type: 'route', depth: NAV.currentDepth, route: restored }, '');
+        } catch {}
+        NAV.initialized = true;
+        return;
+      }
+
+      // Saat membuka sesi baru atau browser tidak menyimpan history.state saat reload
+      const saved = loadSavedRouteSnapshot();
+      const initialRoute = saved ? sanitizeRouteSnapshot(saved, true) : homeRoute;
+      applyRouteSnapshot(initialRoute);
+      saveCurrentRouteSnapshot(initialRoute);
+
+      try {
+        window.history.replaceState({ __jg: true, type: 'exit_guard', depth: 0 }, '');
+        if (initialRoute.tab !== 'jadwal') {
+          window.history.pushState({ __jg: true, type: 'route', depth: 1, route: homeRoute }, '');
+          window.history.pushState({ __jg: true, type: 'route', depth: 2, route: initialRoute }, '');
+          NAV.currentDepth = 2;
+        } else {
+          window.history.pushState({ __jg: true, type: 'route', depth: 1, route: initialRoute }, '');
+          NAV.currentDepth = 1;
+        }
+      } catch {}
+      NAV.initialized = true;
+    }
+
+    function handlePopState(event) {
+      if (NAV.allowingExit) return;
+
+      const st = event.state;
+
+      // 1. Tahan navigasi saat proses hapus permanen di Supabase sedang berjalan
+      if (STATE.wipeInProgress) {
+        try {
+          window.history.pushState({ __jg: true, type: 'route', depth: NAV.currentDepth, route: getCurrentRouteSnapshot() }, '');
+        } catch {}
+        showToast('Tunggu hingga proses penghapusan data selesai.', 'warning');
+        return;
+      }
+
+      // 2. Tutup modal yang sedang terbuka terlebih dahulu (termasuk modal konfirmasi keluar)
+      if (isModalOpen()) {
+        const cur = getCurrentRouteSnapshot();
+        closeModal();
+        try {
+          window.history.pushState({ __jg: true, type: 'route', depth: NAV.currentDepth, route: cur }, '');
+        } catch {}
+        return;
+      }
+
+      // 3. Jika mencapai batas paling awal riwayat (exit_guard)
+      if (!st || !st.__jg || st.type === 'exit_guard') {
+        const homeRoute = { tab: 'jadwal', rekapSubTab: 'presensi', siswaSubTab: 'catatan', presensiMode: 'matrix', nilaiMode: 'matrix' };
+        if (STATE.activeTab !== 'jadwal' || STATE.presensiMode === 'batch' || STATE.nilaiMode === 'batch') {
+          applyRouteSnapshot(homeRoute);
+          NAV.currentDepth = 1;
+          saveCurrentRouteSnapshot(homeRoute);
+          try {
+            window.history.pushState({ __jg: true, type: 'route', depth: 1, route: homeRoute }, '');
+          } catch {}
+          renderNavigation();
+          renderActiveTab();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        // Sudah berada di halaman awal -> tampilkan konfirmasi keluar aplikasi
+        NAV.currentDepth = 1;
+        try {
+          window.history.pushState({ __jg: true, type: 'route', depth: 1, route: homeRoute }, '');
+        } catch {}
+        openExitConfirmModal();
+        return;
+      }
+
+      // 4. Navigasi kembali/maju normal ke menu yang sebelumnya dibuka
+      if (st.type === 'route' && st.route) {
+        const target = sanitizeRouteSnapshot(st.route, false);
+        NAV.currentDepth = Math.max(1, Number(st.depth) || 1);
+        applyRouteSnapshot(target);
+        saveCurrentRouteSnapshot(target);
+        renderNavigation();
+        renderActiveTab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function openExitConfirmModal() {
+      NAV.exitModalOpen = true;
+      const pendingMsg = STATE.pendingCount > 0
+        ? `<p class="text-[11px] bg-[#D9822B]/15 text-[#D9822B] border border-[#D9822B]/30 rounded-xl p-2.5">Ada <b>${STATE.pendingCount} perubahan lokal</b> yang belum tersinkron ke Supabase, namun tetap aman tersimpan di perangkat ini.</p>`
+        : '';
       openModal(`
         <div class="p-5 space-y-4">
           <div class="flex items-start justify-between gap-3">
-            <h3 class="text-base font-bold text-nb-text">${esc(title)}</h3>
-            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-nb-muted">${icon('x', 'w-4 h-4')}</button>
+            <h3 class="text-base font-bold text-nb-text">Keluar dari Aplikasi?</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-nb-muted">${icon('x', 'w-4 h-4')}</button>
           </div>
-          <p class="text-sm text-nb-subtext leading-relaxed">${esc(message)}</p>
-          <div class="flex gap-2 justify-end pt-2">
-            <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-nb-border text-xs font-semibold hover:bg-nb-muted transition">Batal</button>
-            <button onclick="const fn=window._pendingConfirmFn; closeModal(); if(fn) fn();" class="px-4 py-2.5 rounded-xl text-xs font-semibold transition ${confirmColor}">${esc(confirmText)}</button>
+          <p class="text-sm text-nb-subtext leading-relaxed">Anda sudah berada di halaman awal (<b>Jadwal &amp; Beranda</b>). Apakah Anda yakin ingin keluar dari Jurnal Guru?</p>
+          ${pendingMsg}
+          <div class="flex gap-2 justify-end pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-nb-border text-xs font-semibold hover:bg-nb-muted transition">Batal</button>
+            <button type="button" onclick="confirmExitApplication()" class="px-4 py-2.5 rounded-xl bg-[#C93B3B] hover:bg-[#b03232] text-white text-xs font-semibold transition">Ya, Keluar</button>
           </div>
         </div>
-      `, 'max-w-md');
+      `, 'max-w-sm');
     }
 
-    function applyTheme(theme) {
-      const html = document.documentElement;
-      if (theme === 'dark') html.classList.add('dark');
-      else html.classList.remove('dark');
-      localStorage.setItem(STORAGE_KEYS.THEME, theme);
-      const btn = document.getElementById('btn-theme-toggle');
-      if (btn) btn.innerHTML = theme === 'dark' ? icon('sun', 'w-4 h-4') : icon('moon', 'w-4 h-4');
-    }
-
-    function toggleTheme() {
-      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-      applyTheme(next);
-    }
-
-    function loadPeriodPreference() {
+    function confirmExitApplication() {
+      NAV.allowingExit = true;
+      const exitDepth = Math.max(1, NAV.currentDepth);
+      closeModal();
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PERIOD) || 'null');
-        if (saved && saved.academicYear && saved.semester) {
-          STATE.selectedAcademicYear = saved.academicYear;
-          STATE.selectedSemester = Number(saved.semester);
-          return;
-        }
+        window.history.go(-(exitDepth + 1));
       } catch {}
-      const dk = todayKey();
-      STATE.selectedAcademicYear = getAcademicYearFromDate(dk);
-      STATE.selectedSemester = getSemesterFromDate(dk);
+      setTimeout(() => {
+        try { window.close(); } catch {}
+        setTimeout(() => {
+          if (!document.hidden) {
+            NAV.allowingExit = false;
+            ensureHistoryGuard();
+            showToast('Silakan tutup tab browser atau geser aplikasi untuk keluar.', 'info');
+          }
+        }, 250);
+      }, 250);
     }
 
-    function savePeriodPreference() {
-      localStorage.setItem(STORAGE_KEYS.PERIOD, JSON.stringify({
-        academicYear: STATE.selectedAcademicYear,
-        semester: STATE.selectedSemester
-      }));
+    function setRekapSubTab(subTab) {
+      if (STATE.rekapSubTab === subTab) return;
+      STATE.rekapSubTab = subTab;
+      pushHistoryRoute(getCurrentRouteSnapshot());
+      renderActiveTab();
     }
 
-    function updatePeriodLabels() {
-      const smtStr = semesterLabel(STATE.selectedSemester);
-      const hEl = document.getElementById('header-period-text');
-      const sEl = document.getElementById('sidebar-period-label');
-      if (hEl) hEl.textContent = `${STATE.selectedAcademicYear} • ${smtStr}`;
-      if (sEl) sEl.textContent = `${STATE.selectedAcademicYear} • Smt ${STATE.selectedSemester}`;
+    function setSiswaSubTab(subTab) {
+      if (STATE.siswaSubTab === subTab) return;
+      STATE.siswaSubTab = subTab;
+      pushHistoryRoute(getCurrentRouteSnapshot());
+      renderActiveTab();
     }
 
-    function renderNavigation() {
-      const side = document.getElementById('sidebar-nav');
-      const bot = document.getElementById('bottom-nav');
-
-      if (side) {
-        side.innerHTML = TABS.map(t => {
-          const active = STATE.activeTab === t.id;
-          return `
-            <button onclick="switchTab('${t.id}')" class="w-full px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition ${
-              active
-                ? 'bg-nb-primary text-nb-primary-fg shadow-sm'
-                : 'text-nb-subtext hover:bg-nb-muted hover:text-nb-text'
-            }">
-              ${icon(t.icon, 'w-[18px] h-[18px]')}
-              <span>${t.label}</span>
-            </button>
-          `;
-        }).join('');
-      }
-
-      if (bot) {
-        bot.innerHTML = TABS.map(t => {
-          const active = STATE.activeTab === t.id;
-          return `
-            <button onclick="switchTab('${t.id}')" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition ${
-              active ? 'text-nb-primary font-bold bg-nb-primary/10' : 'text-nb-subtext font-medium'
-            }">
-              ${icon(t.icon, 'w-5 h-5')}
-              <span class="text-[10px] mt-0.5 leading-tight truncate max-w-full">${t.label}</span>
-            </button>
-          `;
-        }).join('');
-      }
-
-      // Isi ikon tombol statis header/sidebar
-      const setIcon = (id, name, cls) => { const e = document.getElementById(id); if (e) e.innerHTML = icon(name, cls); };
-      setIcon('header-chevron-icon', 'chevronDown', 'w-3.5 h-3.5');
-      setIcon('btn-header-settings', 'settings', 'w-4 h-4');
-      setIcon('sidebar-period-icon', 'chevronDown', 'w-4 h-4');
-      setIcon('sidebar-export-icon', 'download', 'w-3.5 h-3.5');
-      setIcon('sidebar-settings-icon', 'settings', 'w-3.5 h-3.5');
+    function exitBatchMode(kind) {
+      if (kind === 'presensi') STATE.presensiMode = 'matrix';
+      else if (kind === 'nilai') STATE.nilaiMode = 'matrix';
+      replaceCurrentHistoryRoute();
+      renderActiveTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderGlobalBanner() {
-      const box = document.getElementById('global-banner');
-      if (!box) return;
-      const notices = [];
-      if (useMemoryFallback) {
-        notices.push(`
-          <div class="max-w-7xl mx-auto px-3.5 py-2 rounded-xl bg-[#D9822B]/15 border border-[#D9822B]/30 text-[#D9822B] text-xs flex items-center gap-2 mt-2">
-            ${icon('info', 'w-4 h-4')}<span>Dexie.js CDN belum termuat — menggunakan penyimpanan fallback browser (localStorage).</span>
-          </div>
-        `);
-      }
-      if (notices.length) {
-        box.innerHTML = notices.join('');
-        box.classList.remove('hidden');
-      } else {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-      }
-    }
-
-    function switchTab(tabId) {
+    function switchTab(tabId, options = {}) {
       STATE.activeTab = tabId;
-      const titles = {
-        jadwal: 'Jadwal & Beranda',
-        agenda: 'Agenda Mengajar',
-        presensi: 'Presensi Siswa',
-        nilai: 'Nilai Asesmen',
-        rekap: 'Rekap Semester',
-        siswa: 'Siswa, Catatan & Kelas'
-      };
-      const ht = document.getElementById('header-title');
-      if (ht) ht.textContent = titles[tabId] || 'Jurnal Guru';
+      updateHeaderTitle();
+      const nextRoute = getCurrentRouteSnapshot();
+      if (options.replace) replaceCurrentHistoryRoute();
+      else pushHistoryRoute(nextRoute);
       renderNavigation();
       renderActiveTab();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderActiveTab() {
+      updateHeaderTitle();
       updatePeriodLabels();
       updateSyncBadge();
       renderGlobalBanner();
@@ -2057,9 +2465,7 @@
       await dbPut('teaching_journals', rec);
       autoSwitchPeriodByDate(dateKey);
       closeModal();
-      STATE.activeTab = 'agenda';
-      renderNavigation();
-      renderActiveTab();
+      switchTab('agenda');
       showToast(id ? 'Agenda diperbarui.' : 'Agenda berhasil dicatat.', 'success');
     }
 
@@ -2673,7 +3079,7 @@
       el.innerHTML = `
         <div class="space-y-4 anim-in">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <button onclick="STATE.presensiMode='matrix'; renderActiveTab();" class="px-3 py-2 rounded-xl bg-nb-muted hover:bg-nb-border/70 text-xs font-semibold flex items-center gap-1">
+            <button onclick="exitBatchMode('presensi')" class="px-3 py-2 rounded-xl bg-nb-muted hover:bg-nb-border/70 text-xs font-semibold flex items-center gap-1">
               ${icon('chevronLeft', 'w-4 h-4')}<span>Kembali ke Matriks</span>
             </button>
             <button onclick="markAllPresentBatch()" class="px-3.5 py-2 rounded-xl bg-[#1B8A5A]/15 text-[#1B8A5A] border border-[#1B8A5A]/30 text-xs font-bold hover:bg-[#1B8A5A]/25 transition flex items-center gap-1.5">
@@ -2781,6 +3187,7 @@
       STATE.presensiFilters.classId = ctx.classId;
       STATE.presensiFilters.subjectId = ctx.subjectId;
       STATE.presensiMode = 'matrix';
+      replaceCurrentHistoryRoute();
       renderActiveTab();
       showToast(`Berhasil menyimpan presensi ${toSave.length} siswa.`, 'success');
     }
@@ -3153,7 +3560,7 @@
       el.innerHTML = `
         <div class="space-y-4 anim-in">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <button onclick="STATE.nilaiMode='matrix'; renderActiveTab();" class="px-3 py-2 rounded-xl bg-nb-muted hover:bg-nb-border/70 text-xs font-semibold flex items-center gap-1">
+            <button onclick="exitBatchMode('nilai')" class="px-3 py-2 rounded-xl bg-nb-muted hover:bg-nb-border/70 text-xs font-semibold flex items-center gap-1">
               ${icon('chevronLeft', 'w-4 h-4')}<span>Kembali ke Matriks</span>
             </button>
             <button onclick="openAssessmentModal('${a.id}')" class="px-3 py-2 rounded-xl border border-nb-border bg-nb-surface text-xs font-semibold flex items-center gap-1.5">
@@ -3230,6 +3637,7 @@
       }
       if (toPut.length) await dbBulkPut('assessment_scores', toPut);
       STATE.nilaiMode = 'matrix';
+      replaceCurrentHistoryRoute();
       renderActiveTab();
       showToast(`Nilai tersimpan (${toPut.length} siswa${deletedCount ? `, ${deletedCount} dikosongkan` : ''}).`, 'success');
     }
@@ -3329,7 +3737,7 @@
           <!-- Sub-tab Rekap -->
           <div class="flex gap-1.5 bg-nb-muted p-1 rounded-2xl w-full sm:w-fit overflow-x-auto no-scrollbar">
             ${[['presensi', 'Rekap Presensi'], ['nilai', 'Rekap Nilai'], ['catatan', 'Catatan & Refleksi']].map(([id, lbl]) => `
-              <button onclick="STATE.rekapSubTab='${id}'; renderActiveTab();" class="px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${
+              <button onclick="setRekapSubTab('${id}')" class="px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${
                 STATE.rekapSubTab === id ? 'bg-nb-surface text-nb-primary shadow-sm' : 'text-nb-subtext hover:text-nb-text'
               }">${lbl}</button>
             `).join('')}
@@ -3510,7 +3918,7 @@
 
           <div class="flex gap-1.5 bg-nb-muted p-1 rounded-2xl w-full sm:w-fit overflow-x-auto no-scrollbar">
             ${[['catatan', 'Catatan'], ['siswa', 'Siswa'], ['master', 'Kelas & Mapel']].map(([id, lbl]) => `
-              <button onclick="STATE.siswaSubTab='${id}'; renderActiveTab();" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${
+              <button onclick="setSiswaSubTab('${id}')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${
                 STATE.siswaSubTab === id ? 'bg-nb-surface text-nb-primary shadow-sm' : 'text-nb-subtext hover:text-nb-text'
               }">${lbl}</button>
             `).join('')}
@@ -5330,6 +5738,8 @@
       if (e.key === 'Escape') closeModal();
     });
 
+    window.addEventListener('popstate', handlePopState);
+
     window.onload = async function bootstrapApp() {
       try {
         // 1. Terapkan tema tersimpan atau preferensi sistem
@@ -5349,12 +5759,12 @@
           localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
         }
         await reloadAllFromDB();
-
-        // 5. Render UI utama
+        // 5. Render UI utama (pulihkan menu aktif & siapkan guard tombol Kembali)
         STATE.presensiFilters.academicYear = STATE.selectedAcademicYear;
         STATE.presensiFilters.semester = STATE.selectedSemester;
         STATE.nilaiFilters.academicYear = STATE.selectedAcademicYear;
         STATE.nilaiFilters.semester = STATE.selectedSemester;
+        initNavigationHistory();
         renderNavigation();
         renderActiveTab();
 
