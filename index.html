@@ -2193,7 +2193,7 @@
                       ${sessions.map(ss => {
                         const sub = getSubjectById(ss.subject_id);
                         return `
-                          <th onclick="jumpToSessionAttendance('${f.classId}','${ss.subject_id}','${ss.date_key}',null)" title="Klik untuk edit batch sesi ini" class="px-2 py-2.5 text-center font-semibold min-w-[56px] cursor-pointer hover:bg-nb-border/60 transition border-l border-nb-border">
+                          <th onclick="openAttendanceSessionActionModal('${f.classId}','${ss.subject_id}','${ss.date_key}')" title="Klik untuk edit/hapus/input batch presensi" class="px-2 py-2.5 text-center font-semibold min-w-[56px] cursor-pointer hover:bg-nb-border/60 transition border-l border-nb-border">
                             <div class="text-nb-text font-bold">${formatShortDate(ss.date_key)}</div>
                             <div class="text-[9px] truncate max-w-[52px] mx-auto" style="color:${esc(sub?.color_hex || '#135D54')}">${esc(sub?.code || '')}</div>
                           </th>
@@ -2300,6 +2300,260 @@
       const dk = document.getElementById('ns-date').value;
       closeModal();
       jumpToSessionAttendance(cid, sid, dk, null);
+    }
+
+    /**
+     * Modal aksi saat judul kolom tanggal di tabel Matriks Presensi diklik.
+     * Menyerupai modal aksi asesmen pada menu Nilai (Input Batch, Edit, Hapus).
+     */
+    function openAttendanceSessionActionModal(classId, subjectId, dateKey) {
+      const cls = getClassById(classId);
+      const sub = getSubjectById(subjectId);
+      const totalStudents = getStudentsByClass(classId).length;
+      const attInSession = STATE.data.attendance_records.filter(a =>
+        a.class_id === classId && a.subject_id === subjectId && a.date_key === dateKey
+      );
+      const linkedJournal = STATE.data.teaching_journals.find(j =>
+        j.class_id === classId && j.subject_id === subjectId && j.date_key === dateKey
+      );
+      const countH = attInSession.filter(a => a.status === 'H').length;
+      const countS = attInSession.filter(a => a.status === 'S').length;
+      const countI = attInSession.filter(a => a.status === 'I').length;
+      const countA = attInSession.filter(a => a.status === 'A').length;
+      const hasAtt = attInSession.length > 0;
+      const journalIdArg = linkedJournal ? `'${linkedJournal.id}'` : 'null';
+
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold text-white" style="background:${esc(sub?.color_hex || '#135D54')}">${esc(sub?.code || sub?.name || 'Mapel')}</span>
+                <span class="px-2 py-0.5 rounded-md bg-nb-muted text-nb-text text-[10px] font-bold">${esc(cls?.name || 'Kelas')}</span>
+              </div>
+              <h3 class="text-base font-bold mt-1.5">${formatDateIndo(dateKey)}</h3>
+              <p class="text-xs text-nb-subtext">${esc(sub?.name || '')} • ${hasAtt ? `${attInSession.length}/${totalStudents} siswa tercatat` : 'Presensi belum diisi'}</p>
+            </div>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-nb-muted">${icon('x', 'w-4 h-4')}</button>
+          </div>
+
+          ${hasAtt ? `
+            <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded-lg bg-[#1B8A5A]/15 text-[#1B8A5A]">H: ${countH}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#D9822B]/15 text-[#D9822B]">S: ${countS}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#2E6FD9]/15 text-[#2E6FD9]">I: ${countI}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#C93B3B]/15 text-[#C93B3B]">A: ${countA}</span>
+            </div>
+          ` : `
+            <p class="text-xs bg-nb-muted rounded-xl p-3 text-nb-subtext">Kolom ini tampil dari Agenda Mengajar. Belum ada catatan presensi siswa pada sesi ini.</p>
+          `}
+
+          ${linkedJournal ? `
+            <p class="text-xs bg-nb-muted/60 border border-nb-border rounded-xl p-3 text-nb-subtext">
+              <b class="text-nb-text">Agenda terkait (Ptm #${linkedJournal.meeting_number}):</b> ${esc(linkedJournal.topic)}
+            </p>
+          ` : ''}
+
+          <div class="space-y-2">
+            <button onclick="closeModal(); jumpToSessionAttendance('${classId}','${subjectId}','${dateKey}',${journalIdArg})" class="w-full px-4 py-3 rounded-xl bg-nb-primary text-nb-primary-fg text-xs font-bold flex items-center justify-center gap-2 hover:bg-nb-primary-hover transition">
+              ${icon('checkSquare', 'w-4 h-4')}<span>Input / Edit Presensi Seluruh Siswa (Batch)</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button ${hasAtt ? `onclick="closeModal(); openEditAttendanceSessionModal('${classId}','${subjectId}','${dateKey}')"` : 'disabled'} class="px-4 py-2.5 rounded-xl bg-nb-muted border border-nb-border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${hasAtt ? 'hover:bg-nb-border/60' : 'opacity-45 cursor-not-allowed'}">
+                ${icon('edit', 'w-3.5 h-3.5')}<span>Edit Presensi</span>
+              </button>
+              <button ${hasAtt ? `onclick="closeModal(); confirmDeleteAttendanceSession('${classId}','${subjectId}','${dateKey}')"` : 'disabled'} class="px-4 py-2.5 rounded-xl bg-[#C93B3B]/10 text-[#C93B3B] border border-[#C93B3B]/30 text-xs font-semibold flex items-center justify-center gap-1.5 transition ${hasAtt ? 'hover:bg-[#C93B3B]/20' : 'opacity-45 cursor-not-allowed'}">
+                ${icon('trash', 'w-3.5 h-3.5')}<span>Hapus</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-sm');
+    }
+
+    /**
+     * Modal untuk mengubah tanggal dan/atau mata pelajaran dari satu sesi presensi.
+     */
+    function openEditAttendanceSessionModal(classId, subjectId, dateKey) {
+      const cls = getClassById(classId);
+      const attCount = STATE.data.attendance_records.filter(a =>
+        a.class_id === classId && a.subject_id === subjectId && a.date_key === dateKey
+      ).length;
+      const linkedJournal = STATE.data.teaching_journals.find(j =>
+        j.class_id === classId && j.subject_id === subjectId && j.date_key === dateKey
+      );
+      const subs = [...getSubjectsForClass(classId)];
+      const curSub = getSubjectById(subjectId);
+      if (curSub && !subs.some(s => s.id === curSub.id)) subs.unshift(curSub);
+
+      openModal(`
+        <form onsubmit="saveEditAttendanceSession(event, '${classId}', '${subjectId}', '${dateKey}')" class="p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold">Edit Sesi Presensi</h3>
+              <p class="text-xs text-nb-subtext">Kelas ${esc(cls?.name || '')} • Memperbarui ${attCount} catatan siswa</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-nb-muted">${icon('x', 'w-4 h-4')}</button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Mata Pelajaran *</label>
+              <select id="es-subject" required class="w-full px-3 py-2.5 rounded-xl bg-nb-muted border border-nb-border text-sm">
+                ${subs.map(s => `<option value="${s.id}" ${s.id === subjectId ? 'selected' : ''}>${esc(s.name)} (${esc(s.code)})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Tanggal Sesi *</label>
+              <input id="es-date" type="date" required value="${esc(dateKey)}" class="w-full px-3 py-2.5 rounded-xl bg-nb-muted border border-nb-border text-sm" />
+            </div>
+            ${linkedJournal ? `
+              <p class="text-[11px] bg-[#D9822B]/15 text-[#D9822B] rounded-xl p-2.5">Catatan: Perubahan ini hanya memindahkan data presensi. Agenda Mengajar tetap berada di tanggal asalnya kecuali diubah lewat tab Agenda.</p>
+            ` : ''}
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-nb-border text-xs font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-nb-primary text-nb-primary-fg text-xs font-semibold">Simpan Perubahan</button>
+          </div>
+        </form>
+      `, 'max-w-md');
+    }
+
+    /**
+     * Memindahkan seluruh record presensi satu sesi ke tanggal/mapel baru secara aman
+     * (soft-delete record lama & buat record baru / aktifkan ulang tombstone agar bebas konflik PK/UNIQUE di Supabase).
+     */
+    async function saveEditAttendanceSession(e, classId, oldSubjectId, oldDateKey) {
+      e.preventDefault();
+      const newSubjectId = document.getElementById('es-subject').value;
+      const newDateKey = document.getElementById('es-date').value;
+      if (!newSubjectId || !newDateKey) {
+        showToast('Mata pelajaran dan tanggal wajib diisi.', 'warning');
+        return;
+      }
+      if (newSubjectId === oldSubjectId && newDateKey === oldDateKey) {
+        closeModal();
+        showToast('Tidak ada perubahan pada sesi presensi.', 'info');
+        return;
+      }
+
+      try {
+        const allLocal = await db.attendance_records.toArray();
+        const toMove = allLocal.filter(a =>
+          a.sync_status !== 'deleted' &&
+          a.class_id === classId &&
+          a.subject_id === oldSubjectId &&
+          a.date_key === oldDateKey
+        );
+        if (!toMove.length) {
+          closeModal();
+          showToast('Tidak ada catatan presensi yang dapat diubah.', 'warning');
+          return;
+        }
+
+        // Cegah duplikasi dengan sesi aktif lain pada (student_id, subject_id, date_key) tujuan
+        const movingStudentIds = new Set(toMove.map(a => a.student_id));
+        const conflict = allLocal.find(a =>
+          a.sync_status !== 'deleted' &&
+          movingStudentIds.has(a.student_id) &&
+          a.subject_id === newSubjectId &&
+          a.date_key === newDateKey
+        );
+        if (conflict) {
+          showToast('Sudah ada presensi siswa pada mapel & tanggal tujuan. Pilih tanggal/mapel lain atau hapus sesi tujuan dulu.', 'warning');
+          return;
+        }
+
+        const ts = nowIso();
+        const uid = STATE.user ? STATE.user.id : null;
+        const tombstones = [];
+        const movedRows = [];
+
+        for (const oldRec of toMove) {
+          tombstones.push({
+            ...oldRec,
+            user_id: uid || oldRec.user_id || null,
+            sync_status: 'deleted',
+            updated_at: ts
+          });
+
+          // Pakai ulang id tombstone lokal jika pernah ada record terhapus di kunci tujuan
+          const targetTombstone = allLocal.find(a =>
+            a.sync_status === 'deleted' &&
+            a.student_id === oldRec.student_id &&
+            a.subject_id === newSubjectId &&
+            a.date_key === newDateKey
+          );
+
+          movedRows.push({
+            id: targetTombstone ? targetTombstone.id : uuid(),
+            user_id: uid || oldRec.user_id || null,
+            student_id: oldRec.student_id,
+            class_id: oldRec.class_id,
+            subject_id: newSubjectId,
+            date_key: newDateKey,
+            status: oldRec.status,
+            note: oldRec.note || '',
+            sync_status: 'pending',
+            updated_at: ts
+          });
+        }
+
+        await db.attendance_records.bulkPut([...tombstones, ...movedRows]);
+        await reloadAllFromDB();
+        scheduleAutoSync();
+        autoSwitchPeriodByDate(newDateKey);
+        STATE.presensiFilters.academicYear = getAcademicYearFromDate(newDateKey);
+        STATE.presensiFilters.semester = getSemesterFromDate(newDateKey);
+        STATE.presensiFilters.classId = classId;
+        if (STATE.presensiFilters.subjectId === oldSubjectId) {
+          STATE.presensiFilters.subjectId = newSubjectId;
+        }
+        closeModal();
+        renderActiveTab();
+        showToast(`Sesi presensi diperbarui (${movedRows.length} siswa).`, 'success');
+      } catch (err) {
+        showToast('Gagal memperbarui sesi presensi: ' + err.message, 'error');
+      }
+    }
+
+    /**
+     * Konfirmasi dan hapus seluruh catatan presensi pada satu sesi (tanggal + kelas + mapel).
+     */
+    function confirmDeleteAttendanceSession(classId, subjectId, dateKey) {
+      const sub = getSubjectById(subjectId);
+      const count = STATE.data.attendance_records.filter(a =>
+        a.class_id === classId && a.subject_id === subjectId && a.date_key === dateKey
+      ).length;
+      const hasJournal = STATE.data.teaching_journals.some(j =>
+        j.class_id === classId && j.subject_id === subjectId && j.date_key === dateKey
+      );
+      const extraNote = hasJournal
+        ? ' Catatan: Agenda Mengajar pada tanggal ini tidak ikut terhapus sehingga kolom tanggal masih dapat tampil dari agenda tersebut.'
+        : '';
+
+      showConfirmModal({
+        title: 'Hapus Sesi Presensi',
+        message: `Seluruh ${count} catatan presensi pada ${formatDateIndo(dateKey)} (${sub?.name || 'Mapel'}) akan dihapus.${extraNote}`,
+        onConfirm: async () => {
+          try {
+            const ts = nowIso();
+            const toDelete = STATE.data.attendance_records
+              .filter(a => a.class_id === classId && a.subject_id === subjectId && a.date_key === dateKey)
+              .map(a => ({ ...a, sync_status: 'deleted', updated_at: ts }));
+            if (!toDelete.length) {
+              showToast('Tidak ada data presensi untuk dihapus pada sesi ini.', 'info');
+              return;
+            }
+            await db.attendance_records.bulkPut(toDelete);
+            await reloadAllFromDB();
+            scheduleAutoSync();
+            renderActiveTab();
+            showToast(`Sesi presensi dihapus (${toDelete.length} catatan siswa).`, 'success');
+          } catch (err) {
+            showToast('Gagal menghapus sesi presensi: ' + err.message, 'error');
+          }
+        }
+      });
     }
 
     function openAttendanceCellModal(studentId, classId, subjectId, dateKey) {
