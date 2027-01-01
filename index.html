@@ -341,6 +341,20 @@
       'student_notes'
     ];
 
+    /* Urutan hapus anak -> induk agar aman dari relasi Foreign Key di Supabase */
+    const DELETE_TABLE_ORDER = [
+      'assessment_scores',
+      'student_notes',
+      'attendance_records',
+      'teaching_journals',
+      'assessments',
+      'schedules',
+      'students',
+      'class_subjects',
+      'subjects',
+      'class_rooms'
+    ];
+
     /* =====================================================================
        2. STATE GLOBAL APLIKASI
        ===================================================================== */
@@ -388,6 +402,7 @@
       syncStatus: 'local', // local | offline | syncing | synced | pending | error
       pendingCount: 0,
       syncInProgress: false,
+      wipeInProgress: false,
       lastSyncError: '',
 
       // Cache memori data aktif (di-reload cepat dari IndexedDB)
@@ -763,12 +778,24 @@
     }
 
     /* =====================================================================
-       6. RESET DATA LOKAL (Tanpa data contoh awal)
+       6. RESET DATA LOKAL & SUPABASE (Tanpa data contoh awal)
        ===================================================================== */
     async function wipeAllLocalData() {
       for (const tbl of TABLE_NAMES) await db[tbl].clear();
       localStorage.removeItem('jg_is_demo_data');
       localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
+      STATE.presensiMode = 'matrix';
+      STATE.presensiBatchContext = null;
+      STATE.presensiBatchDraft = {};
+      STATE.presensiFilters.subjectId = '';
+      STATE.nilaiMode = 'matrix';
+      STATE.nilaiBatchAssessmentId = null;
+      STATE.nilaiBatchDraft = {};
+      STATE.nilaiFilters.subjectId = '';
+      STATE.rekapFilters.subjectId = '';
+      STATE.agendaScheduleFilter = '';
+      STATE.noteStudentFilter = '';
+      STATE.siswaSearch = '';
       await reloadAllFromDB();
     }
 
@@ -1169,6 +1196,7 @@
     }
 
     function closeModal() {
+      if (STATE.wipeInProgress) return;
       const root = document.getElementById('modal-root');
       root.classList.add('hidden');
       root.innerHTML = '';
@@ -4853,16 +4881,227 @@
     }
 
     function confirmResetAllData() {
+      const extraWarn = STATE.user
+        ? ' Data di Supabase TIDAK ikut terhapus dan akan ditarik kembali saat sinkronisasi/refresh. Gunakan tombol "Hapus Permanen (Lokal + Supabase)" jika ingin mengosongkan keduanya.'
+        : '';
       showConfirmModal({
         title: 'Hapus Semua Data Lokal',
-        message: 'Tindakan ini akan mengosongkan database lokal di perangkat ini agar Anda bisa mulai dari awal. Disarankan Ekspor Backup JSON terlebih dahulu.',
-        confirmText: 'Kosongkan Data',
+        message: 'Tindakan ini akan mengosongkan database lokal di perangkat ini saja (berguna sebelum berganti akun).' + extraWarn,
+        confirmText: 'Kosongkan Lokal',
         onConfirm: async () => {
           await wipeAllLocalData();
+          localStorage.removeItem(STORAGE_KEYS.LAST_SYNC);
+          STATE.lastSyncError = '';
+          STATE.syncStatus = 'local';
+          updateSyncBadge();
           renderActiveTab();
-          showToast('Data lokal telah dikosongkan.', 'info');
+          showToast(
+            STATE.user
+              ? 'Data lokal dikosongkan. Data di Supabase tetap utuh.'
+              : 'Data lokal telah dikosongkan.',
+            'info'
+          );
         }
       });
+    }
+
+    /**
+     * Modal konfirmasi keamanan ganda untuk menghapus permanen seluruh data
+     * baik di IndexedDB lokal maupun di seluruh 10 tabel Supabase milik akun aktif.
+     */
+    function openResetEverywhereModal() {
+      if (!STATE.supabase || !STATE.user) {
+        showToast('Login ke akun Supabase terlebih dahulu untuk menghapus data cloud.', 'warning');
+        openSettingsModal('sync');
+        return;
+      }
+      if (!navigator.onLine) {
+        showToast('Sedang offline. Hubungkan internet untuk menghapus data di Supabase.', 'warning');
+        return;
+      }
+      if (STATE.syncInProgress || STATE.wipeInProgress) {
+        showToast('Sedang menyinkronkan data. Tunggu beberapa detik lalu coba lagi.', 'warning');
+        return;
+      }
+
+      const summary = [
+        ['Kelas', STATE.data.class_rooms.length],
+        ['Mapel', STATE.data.subjects.length],
+        ['Siswa', STATE.data.students.length],
+        ['Jadwal', STATE.data.schedules.length],
+        ['Agenda', STATE.data.teaching_journals.length],
+        ['Presensi', STATE.data.attendance_records.length],
+        ['Asesmen', STATE.data.assessments.length],
+        ['Nilai', STATE.data.assessment_scores.length],
+        ['Catatan', STATE.data.student_notes.length]
+      ];
+
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded-md bg-[#C93B3B]/15 text-[#C93B3B] text-[10px] font-bold uppercase tracking-wide">Tindakan Permanen</span>
+              <h3 class="text-base font-bold mt-1">Hapus Lokal + Supabase</h3>
+            </div>
+            <button id="btn-close-wipe-modal" type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-nb-muted">${icon('x', 'w-4 h-4')}</button>
+          </div>
+
+          <div class="text-xs leading-relaxed bg-[#C93B3B]/10 border border-[#C93B3B]/30 text-[#C93B3B] rounded-xl p-3 space-y-1">
+            <p>Seluruh 10 tabel pada akun <b>${esc(STATE.user.email)}</b> di server Supabase dan database lokal perangkat ini akan dikosongkan permanen (akun login tetap aktif).</p>
+            <p><b>Penting:</b> Jika Anda juga memakai aplikasi di perangkat lain (HP/laptop), tekan <b>Hapus Data Lokal Saja</b> di perangkat tersebut agar data lama tidak terunggah ulang.</p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-nb-subtext">Ringkasan Data Lokal Saat Ini</span>
+              <button id="btn-backup-before-wipe" type="button" onclick="exportJsonBackup()" class="text-[11px] font-semibold text-nb-primary hover:underline flex items-center gap-1">
+                ${icon('download', 'w-3 h-3')}<span>Backup JSON dulu</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+              ${summary.map(([lbl, val]) => `<div class="bg-nb-muted rounded-lg px-2.5 py-1.5 flex justify-between"><span class="text-nb-subtext">${lbl}</span><b class="tabular-nums">${val}</b></div>`).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label for="confirm-wipe-input" class="block text-xs font-semibold mb-1.5">Ketik <span class="font-mono text-[#C93B3B]">HAPUS</span> untuk konfirmasi:</label>
+            <input id="confirm-wipe-input" type="text" autocomplete="off" oninput="toggleWipeConfirmBtn()" placeholder="Ketik HAPUS di sini" class="w-full px-3 py-2.5 rounded-xl bg-nb-muted border border-nb-border text-sm font-mono font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-[#C93B3B]/40" />
+          </div>
+
+          <div id="wipe-progress-box" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
+          <div class="flex gap-2 justify-end pt-1">
+            <button id="btn-cancel-wipe-all" type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-nb-border text-xs font-semibold hover:bg-nb-muted transition">Batal</button>
+            <button id="btn-confirm-wipe-all" type="button" disabled onclick="executeResetAllEverywhere()" class="px-4 py-2.5 rounded-xl bg-[#C93B3B] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">
+              ${icon('trash', 'w-3.5 h-3.5')}<span>Hapus Permanen</span>
+            </button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function toggleWipeConfirmBtn() {
+      const inp = document.getElementById('confirm-wipe-input');
+      const btn = document.getElementById('btn-confirm-wipe-all');
+      if (!inp || !btn) return;
+      btn.disabled = inp.value.trim().toUpperCase() !== 'HAPUS' || STATE.wipeInProgress;
+    }
+
+    /**
+     * Menghapus seluruh data user di 10 tabel Supabase (urutan anak -> induk),
+     * memverifikasi tidak ada baris tersisa akibat kebijakan RLS, lalu mengosongkan IndexedDB lokal.
+     */
+    async function executeResetAllEverywhere() {
+      const inp = document.getElementById('confirm-wipe-input');
+      const box = document.getElementById('wipe-progress-box');
+      const btnConfirm = document.getElementById('btn-confirm-wipe-all');
+      const btnCancel = document.getElementById('btn-cancel-wipe-all');
+      const btnClose = document.getElementById('btn-close-wipe-modal');
+      const btnBackup = document.getElementById('btn-backup-before-wipe');
+
+      const showError = (msg) => {
+        if (!box) return;
+        box.className = 'rounded-xl p-3 text-xs font-medium bg-[#C93B3B]/10 border border-[#C93B3B]/30 text-[#C93B3B]';
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      };
+
+      if (!inp || inp.value.trim().toUpperCase() !== 'HAPUS') {
+        showError('Ketik kata HAPUS terlebih dahulu untuk mengonfirmasi.');
+        return;
+      }
+      if (!STATE.supabase || !STATE.user) {
+        showError('Akun Supabase belum terhubung. Silakan login terlebih dahulu.');
+        return;
+      }
+      if (!navigator.onLine) {
+        showError('Tidak ada koneksi internet. Hubungkan internet untuk menghapus data di Supabase.');
+        return;
+      }
+      if (STATE.syncInProgress || STATE.wipeInProgress) {
+        showError('Sedang memproses sinkronisasi lain. Tunggu beberapa detik lalu coba lagi.');
+        return;
+      }
+
+      const setDisabled = (disabled) => {
+        if (inp) inp.disabled = disabled;
+        if (btnConfirm) btnConfirm.disabled = disabled;
+        if (btnCancel) btnCancel.disabled = disabled;
+        if (btnClose) btnClose.disabled = disabled;
+        if (btnBackup) btnBackup.disabled = disabled;
+      };
+
+      STATE.syncInProgress = true;
+      STATE.wipeInProgress = true;
+      updateSyncBadge();
+      setDisabled(true);
+      if (btnConfirm) btnConfirm.innerHTML = `${icon('sync', 'w-3.5 h-3.5 spin')}<span>Menghapus...</span>`;
+      if (box) {
+        box.className = 'rounded-xl p-3 text-xs font-medium bg-nb-muted border border-nb-border text-nb-text';
+        box.classList.remove('hidden');
+      }
+
+      let succeeded = false;
+      try {
+        const uid = STATE.user.id;
+
+        // 1. Hapus berurutan dari tabel anak ke induk di Supabase (patuh Foreign Key & RLS)
+        for (let i = 0; i < DELETE_TABLE_ORDER.length; i++) {
+          const tbl = DELETE_TABLE_ORDER[i];
+          if (box) box.textContent = `Menghapus tabel ${tbl} di Supabase (${i + 1}/${DELETE_TABLE_ORDER.length})...`;
+          const { error } = await STATE.supabase
+            .from(tbl)
+            .delete()
+            .eq('user_id', uid);
+          if (error) {
+            throw new Error(`[Hapus ${tbl}] ${error.message}`);
+          }
+        }
+
+        // 2. Verifikasi tidak ada baris tersisa (mencegah gagal diam-diam bila policy DELETE belum aktif)
+        if (box) box.textContent = 'Memverifikasi kebersihan data di Supabase...';
+        const checks = await Promise.all(
+          DELETE_TABLE_ORDER.map(async (tbl) => {
+            const { count, error } = await STATE.supabase
+              .from(tbl)
+              .select('*', { count: 'exact', head: true })
+              .eq('user_id', uid);
+            return { tbl, count, error };
+          })
+        );
+        const leftover = checks.find(c => !c.error && c.count !== null && c.count > 0);
+        if (leftover) {
+          throw new Error(`Tabel "${leftover.tbl}" masih berisi ${leftover.count} baris. Pastikan kebijakan RLS DELETE dari supabase_schema.sql sudah aktif.`);
+        }
+
+        // 3. Kosongkan seluruh tabel IndexedDB lokal
+        if (box) box.textContent = 'Mengosongkan database lokal di perangkat...';
+        await wipeAllLocalData();
+
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, nowIso());
+        STATE.lastSyncError = '';
+        STATE.syncStatus = 'synced';
+        succeeded = true;
+      } catch (err) {
+        console.error('Gagal menghapus data di Supabase:', err);
+        const msg = err.message || String(err);
+        STATE.syncStatus = 'error';
+        STATE.lastSyncError = msg;
+        showError(`Gagal menghapus di Supabase: ${msg}`);
+        setDisabled(false);
+        if (btnConfirm) btnConfirm.innerHTML = `${icon('trash', 'w-3.5 h-3.5')}<span>Hapus Permanen</span>`;
+        toggleWipeConfirmBtn();
+      } finally {
+        STATE.syncInProgress = false;
+        STATE.wipeInProgress = false;
+        updateSyncBadge();
+      }
+
+      if (succeeded) {
+        closeModal();
+        renderActiveTab();
+        showToast('Semua data lokal & Supabase berhasil dihapus permanen.', 'success');
+      }
     }
 
     /* =====================================================================
@@ -4946,11 +5185,17 @@
                     <button onclick="closeModal(); triggerJsonRestore();" class="py-2.5 rounded-xl bg-nb-surface border border-nb-border text-xs font-semibold flex items-center justify-center gap-1.5">${icon('upload', 'w-4 h-4')}<span>Restore JSON</span></button>
                   </div>
                 </div>
-                <div class="rounded-2xl bg-nb-muted p-4 space-y-2">
-                  <h4 class="text-sm font-bold">Reset Data Lokal</h4>
-                  <p class="text-xs text-nb-subtext">Kosongkan seluruh data lokal di perangkat ini tanpa menghapus data yang sudah tersimpan di Supabase.</p>
-                  <div class="pt-1">
-                    <button onclick="closeModal(); confirmResetAllData();" class="w-full py-2.5 rounded-xl bg-[#C93B3B] text-white text-xs font-semibold hover:opacity-90 transition">Hapus Semua Data</button>
+                <div class="rounded-2xl bg-nb-muted border border-nb-border p-4 space-y-2.5">
+                  <h4 class="text-sm font-bold">Reset &amp; Hapus Data</h4>
+                  <p class="text-xs text-nb-subtext leading-relaxed">Pilih <b>Hapus Data Lokal Saja</b> jika hanya ingin membersihkan perangkat ini (aman saat ganti akun), atau <b>Hapus Permanen (Lokal + Supabase)</b> agar data tidak muncul kembali setelah di-refresh.</p>
+                  <div class="space-y-2 pt-1">
+                    <button onclick="closeModal(); confirmResetAllData();" class="w-full py-2.5 rounded-xl bg-nb-surface border border-nb-border text-nb-text text-xs font-semibold hover:bg-nb-border/60 transition flex items-center justify-center gap-1.5">
+                      ${icon('trash', 'w-3.5 h-3.5 text-nb-subtext')}<span>Hapus Data Lokal Saja</span>
+                    </button>
+                    <button ${STATE.user && navigator.onLine ? '' : 'disabled'} onclick="closeModal(); openResetEverywhereModal();" class="w-full py-2.5 rounded-xl bg-[#C93B3B] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 ${STATE.user && navigator.onLine ? 'hover:opacity-90' : 'opacity-45 cursor-not-allowed'}">
+                      ${icon('trash', 'w-3.5 h-3.5')}<span>Hapus Permanen (Lokal + Supabase)</span>
+                    </button>
+                    ${!STATE.user ? `<p class="text-[11px] text-nb-subtext">Login ke akun Supabase di tab <b>Supabase &amp; Sync</b> untuk mengaktifkan penghapusan permanen cloud.</p>` : (!navigator.onLine ? `<p class="text-[11px] text-[#D9822B]">Sedang offline. Hubungkan internet untuk menghapus data di Supabase.</p>` : '')}
                   </div>
                 </div>
               </div>
